@@ -61,6 +61,7 @@ when the state below changes.
   2026-12-24; it must stay, or people lose sight of their files. The `apt` job
   of `linux-repos.yml` publishes it
   ([releasing.md](releasing.md#browser-version)).
+- [0.10.0 preparation checklist](release-0.10.0.md) (store build 100099).
 - 0.9.0 (store build 90099) was published on GitHub and to the package
   catalogs on 2026-12-24 and sent to Google Play's production track and to App
   Store review (iPhone and iPad); [release-0.9.0.md](release-0.9.0.md) has its

@@ -1,0 +1,1 @@
+The editor now adapts to phones and tablets. Find tools in workspaces and search the Inspector for settings. Shadows follow the shape of the model more closely, and orthographic renders and sprite exports are more accurate. Fixed a startup hang when Android recreates the app window.

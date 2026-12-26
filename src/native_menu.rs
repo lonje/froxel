@@ -43,7 +43,7 @@ impl NativeMenu {
 
     pub fn poll(&mut self, session: &mut Session, ctx: &egui::Context) {
         while let Ok(event) = MenuEvent::receiver().try_recv() {
-            if &event.id == self.quit.id() {
+            if event.id == self.quit.id() {
                 Action::Quit.run(session, ctx);
             }
         }

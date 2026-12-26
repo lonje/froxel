@@ -2,13 +2,22 @@
 
 ## Unreleased
 
+## 0.10.0 – 2026-12-26
+
 ### Added
 
 - Desktop workspaces, a searchable Inspector with favorite sections and
   automatic or locked tabs, and bottom drawers for scripts and animation.
   Open Commands with Ctrl+K or Command+K. F10 toggles the interface.
+- On tablets and phones, the editor adapts the workspaces and touch Inspector
+  to the space available.
 
 ### Fixed
+
+- Shadows can cross a single voxel face. The CPU and GPU used to shade the
+  entire face from its centre, leaving stair steps on flat ground (#10).
+- Android no longer hangs when the system recreates the activity during
+  startup.
 
 - The scripted lily pad bridge example retains its origin when regenerated
   or resized. Its old VOX file lacked the generator frame metadata.
