@@ -2,6 +2,11 @@ name: Linux package checks
 on:
   workflow_dispatch:
     inputs:
+      target:
+        description: Package to check
+        type: choice
+        options: [both, arch, flatpak]
+        default: both
       tag:
         description: Published version with Linux archives
         required: true
@@ -15,6 +20,7 @@ env:
 
 jobs:
   arch:
+    if: inputs.target != 'flatpak'
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -40,6 +46,8 @@ jobs:
           runuser -u builder -- makepkg --printsrcinfo > generated
           diff -u .SRCINFO generated
           runuser -u builder -- makepkg --clean
+          # The minimal Arch image skips documentation. Verify the complete package.
+          sed -i "/^NoExtract/d" /etc/pacman.conf
           pacman -U --noconfirm ./*.pkg.tar.zst
           pacman -Qkk froxel-bin
           runuser -u builder -- froxel --version
@@ -47,6 +55,7 @@ jobs:
           ARCH
 
   flatpak:
+    if: inputs.target != 'arch'
     runs-on: ubuntu-24.04
     timeout-minutes: 100
     steps:
