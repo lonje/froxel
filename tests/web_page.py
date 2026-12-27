@@ -157,6 +157,7 @@ class Page:
             screen = {"width": 390, "height": 844, "deviceScaleFactor": 1, "mobile": True}
             self.send("Emulation.setTouchEmulationEnabled", {"enabled": True, "maxTouchPoints": 5})
         self.send("Emulation.setDeviceMetricsOverride", screen)
+        # Navigation may return before the new document has a root element.
         self.send("Page.navigate", {"url": url})
 
     def send(self, method, params=None):
@@ -352,7 +353,7 @@ class PageTests(BrowserTest):
         (self.site / "froxel-0_0_0_bg.wasm").write_bytes(bytes(size))
 
     def state(self, page):
-        return page.until("document.documentElement.dataset.froxel", "start or stop")
+        return page.until("document.documentElement?.dataset.froxel", "start or stop")
 
     def test_the_page_loads_a_program_and_goes_away(self):
         self.program(
@@ -389,7 +390,7 @@ class PageTests(BrowserTest):
             }"""
         )
         page = self.open()
-        page.until("document.documentElement.dataset.froxel === 'stopped'", "message")
+        page.until("document.documentElement?.dataset.froxel === 'stopped'", "message")
         self.assertIn("unreachable", page.run("document.getElementById('reason').textContent"))
 
     def script(self):
@@ -613,7 +614,7 @@ class EditorTests(BrowserTest):
         return page
 
     def started(self, page):
-        state = page.until("document.documentElement.dataset.froxel", "start or stop")
+        state = page.until("document.documentElement?.dataset.froxel", "start or stop")
         self.assertEqual(state, "started", page.run("document.getElementById('reason').textContent"))
 
     def kept(self, page, folder="/Documents/"):
