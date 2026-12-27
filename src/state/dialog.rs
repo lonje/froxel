@@ -1,7 +1,7 @@
 //! File and message dialogs.
 //!
 //! The desktop uses native dialogs through `rfd`. Phones and tablets have
-//! no general native dialogs: Android VOX opening uses the dedicated system
+//! no general native dialogs: Android and iOS VOX opening uses the dedicated system
 //! picker in `Session::open_dialog`. A save goes to `paths::documents_dir`
 //! under the suggested name,
 //! open is the app's own file screen, and an unsaved document is saved

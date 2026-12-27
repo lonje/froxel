@@ -2,12 +2,16 @@
 
 ## Unreleased
 
+## 0.10.1 – 2026-12-27
+
 ### Fixed
 
 - Android: open third-party .vox files through the system document picker,
   including files not owned by Froxel in shared storage. The original stays
   untouched; Save As writes the editable copy (#11).
-- Put GLB mesh export directly in the Android Scene sheet.
+- iPhone and iPad: open an editable copy of a .vox model through Files.
+- Open and Export mesh now share one Scene toolbar across touch layouts,
+  including the browser. Froxel Space can also export GLB alongside USDZ.
 
 ## 0.10.0 – 2026-12-26
 

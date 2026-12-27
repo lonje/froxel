@@ -54,6 +54,7 @@ copies in the browser's own storage, for this site only.
   model of the same name becomes `frog 2.vox`; the same file again does not.
 - **Save** writes to that storage. **Save As…** asks for a name in the window.
 - **File > Your files** lists what is kept there, to open, download, or delete.
+- In the touch layout, **Scene > Export mesh…** downloads a GLB.
 - **File > Download** hands out the open document as a `.vox` file.
 - Exports, renders, and sprite sheets are downloads. An export of several
   files is one `.zip`.

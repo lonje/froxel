@@ -1,7 +1,14 @@
-//! The Android Storage Access Framework document picker. The small Java
+//! System document pickers for Android and iOS. The small Java
 //! activity in packaging/android publishes a private copy and an atomic result.
 //! The editor uses its normal unsaved-document prompt before opening the copy.
 
+#[cfg(target_os = "ios")]
+#[path = "ios_picker.rs"]
+mod ios;
+#[cfg(target_os = "ios")]
+pub use ios::{open, pending, poll};
+
+#[cfg(any(target_os = "android", test))]
 use std::path::Path;
 #[cfg(target_os = "android")]
 use std::path::PathBuf;
@@ -50,6 +57,7 @@ type Picked = Result<Option<(String, Vec<u8>)>, String>;
 
 /// The result marker is written only after the stream has closed. Consume it
 /// exactly once, including cancellation and error; never touch a user file.
+#[cfg(any(target_os = "android", test))]
 fn take_result(dir: &Path) -> Option<Picked> {
     let marker = dir.join("result.json");
     let bytes = match crate::fs::read(&marker) {

@@ -370,6 +370,10 @@ fn usdz_is_an_aligned_stored_zip_of_one_mesh_per_slot_at_table_size() {
     assert_eq!(std::fs::read(&path).unwrap(), zip);
     // Into a folder: a free name, never a replacement.
     std::fs::write(dir.path().join("Tabletop.usdz"), b"mine").unwrap();
+    let first = t.export_glb_in(dir.path()).unwrap();
+    let second = t.export_glb_in(dir.path()).unwrap();
+    assert_ne!(first, second);
+    assert_eq!(&std::fs::read(first).unwrap()[..4], b"glTF");
     let free = t.export_usdz_in(dir.path()).unwrap();
     assert_eq!(free.file_name().unwrap(), "Tabletop 2.usdz");
     assert_eq!(

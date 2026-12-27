@@ -55,6 +55,7 @@ pub const TEXTS: &[&str] = &[
     tr_mark!("Save to Documents"),
     tr_mark!("Open…"),
     tr_mark!("New"),
+    tr_mark!("Export mesh…"),
     tr_mark!("Export USDZ"),
     tr_mark!("Share {0}"),
     // Status lines.

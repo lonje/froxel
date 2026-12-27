@@ -12,6 +12,13 @@ attached phones. Update it when the state it describes changes.
 Talk to the user in Russian. Everything written to the repository is
 English.
 
+## Shared editor controls
+
+Keep Open and Export mesh in the common Scene toolbar across touch layouts.
+Put platform differences in the file adapters. Check the desktop menu,
+narrow and wide Web, Android, iPhone, iPad and the native visionOS actions
+when changing file commands.
+
 ## Privacy reviews
 
 Treat author and committer email addresses in Git metadata and automatic

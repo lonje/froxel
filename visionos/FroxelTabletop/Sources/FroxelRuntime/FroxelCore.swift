@@ -680,6 +680,12 @@ public final class FroxelCore {
         try writeInto(folder) { froxel_tt_export_usdz_in(handle, $0, $1, $2) }
     }
 
+    /// Export GLB into `folder` under a free name; returns the file.
+    @discardableResult
+    public func exportGLB(in folder: URL) throws -> URL {
+        try writeInto(folder) { froxel_tt_export_glb_in(handle, $0, $1, $2) }
+    }
+
     private func writeInto(_ folder: URL, _ call: (UnsafePointer<CChar>, UnsafeMutablePointer<CChar>, Int) -> Int32) throws -> URL {
         var out = [CChar](repeating: 0, count: 4096)
         let capacity = out.count

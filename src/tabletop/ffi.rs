@@ -1467,6 +1467,26 @@ pub unsafe extern "C" fn froxel_tt_export_usdz_in(
     })
 }
 
+/// Export GLB under an unused name and return the path length.
+///
+/// # Safety
+/// Non-null handles must be live and exclusively borrowed. Other non-null
+/// pointers must be aligned and valid for the reads or writes and lengths
+/// specified by the C header, without overlapping writable buffers.
+#[no_mangle]
+pub unsafe extern "C" fn froxel_tt_export_glb_in(
+    ptr: *mut Handle,
+    dir: *const c_char,
+    out: *mut c_char,
+    capacity: usize,
+) -> i32 {
+    call(ptr, |h| {
+        let dir = path_arg(dir)?;
+        let path = h.table.export_glb_in(&dir).map_err(|e| (FX_ERR_IO, e))?;
+        Ok(copy_text(&path.to_string_lossy(), out, capacity))
+    })
+}
+
 /// Keep recovery copies in the folder `path`. Returns how many copies an
 /// earlier run left to offer.
 ///

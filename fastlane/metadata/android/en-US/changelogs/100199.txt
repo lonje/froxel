@@ -1,0 +1,1 @@
+Open .vox files from Downloads, Documents or another file provider using Open in the Scene panel. Edit a copy and save it under a new name. Export mesh now saves a GLB directly from the same panel.

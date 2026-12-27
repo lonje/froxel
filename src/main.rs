@@ -25,8 +25,6 @@
 #[macro_use]
 mod i18n;
 
-#[cfg(any(target_os = "android", test))]
-mod android_picker;
 mod background;
 mod bevel;
 #[cfg_attr(target_arch = "wasm32", allow(dead_code))]
@@ -52,6 +50,8 @@ mod menu;
 mod menu_bar;
 mod mesh;
 mod mobile;
+#[cfg(any(target_os = "android", target_os = "ios", test))]
+mod mobile_picker;
 #[cfg(target_os = "macos")]
 mod native_menu;
 mod ops;
@@ -529,6 +529,15 @@ fn mobile_options(options: &mut eframe::NativeOptions) {
         }),
         ..WgpuSetupCreateNew::without_display_handle()
     });
+    // Android's emulator can hang compiling SPIR-V with WGSL OpSource
+    // records. Match release shader metadata while keeping validation.
+    #[cfg(all(target_os = "android", debug_assertions))]
+    if let WgpuSetup::CreateNew(setup) = &mut options.wgpu_options.wgpu_setup {
+        setup
+            .instance_descriptor
+            .flags
+            .remove(eframe::wgpu::InstanceFlags::DEBUG);
+    }
 }
 
 /// The voxel frog of `packaging/icons`. macOS gets the padded tile its Dock expects.

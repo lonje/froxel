@@ -1004,6 +1004,13 @@ impl Tabletop {
         Ok(path)
     }
 
+    /// Use the editor's mesh exporter without overwriting a previous export.
+    pub fn export_glb_in(&self, dir: &Path) -> Result<PathBuf, String> {
+        let path = self.free_path_in(dir, "glb")?;
+        crate::export::export_glb(&self.session, &path)?;
+        Ok(path)
+    }
+
     /// A name in `dir` no file has (in any case), from the document's name.
     fn free_path_in(&self, dir: &Path, extension: &str) -> Result<PathBuf, String> {
         let stem = self

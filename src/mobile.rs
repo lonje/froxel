@@ -121,12 +121,12 @@ impl Default for MobileUi {
 impl MobileUi {
     /// Draw the open question about files, over either layout.
     pub(crate) fn show_prompt(&mut self, ctx: &egui::Context, session: &mut Session) {
-        #[cfg(target_os = "android")]
+        #[cfg(any(target_os = "ios", target_os = "android"))]
         {
             // The system file picker can finish after the window was recreated.
             // Don't replace a different question already being answered.
             if self.prompt.is_none() && session.file_request.is_none() {
-                if let Some(result) = crate::android_picker::poll() {
+                if let Some(result) = crate::mobile_picker::poll() {
                     match result {
                         Ok(Some((name, bytes))) => {
                             files::request(session, self, NextDocument::Library(name, bytes));
@@ -141,7 +141,7 @@ impl MobileUi {
                     }
                 }
             }
-            if crate::android_picker::pending() {
+            if crate::mobile_picker::pending() {
                 ctx.request_repaint_after(std::time::Duration::from_millis(200));
             }
         }
@@ -1049,15 +1049,7 @@ fn scene_sheet(ui: &mut Ui, session: &mut Session, mobile: &mut MobileUi, _max_h
         if icons::sized(ui, icons::glyph::FILE_PLUS, tr!("New"), false, TOUCH).clicked() {
             files::request(session, mobile, NextDocument::New);
         }
-        if session.asks_in_window
-            && icons::sized(ui, icons::glyph::FOLDER_OPEN, tr!("Open…"), false, TOUCH).clicked()
-        {
-            session.open_dialog();
-        }
-        #[cfg(target_os = "android")]
-        if !crate::android_picker::pending()
-            && icons::sized(ui, icons::glyph::FOLDER_OPEN, tr!("Open…"), false, TOUCH).clicked()
-        {
+        if icons::sized(ui, icons::glyph::FOLDER_OPEN, tr!("Open…"), false, TOUCH).clicked() {
             session.open_dialog();
         }
         if icons::sized(ui, icons::glyph::SAVE, tr!("Save"), false, TOUCH).clicked() {
@@ -1066,7 +1058,6 @@ fn scene_sheet(ui: &mut Ui, session: &mut Session, mobile: &mut MobileUi, _max_h
         if ui.add(touch(tr!("Save As…"), false)).clicked() {
             files::ask_name(session, mobile, None);
         }
-        #[cfg(target_os = "android")]
         if ui.add(touch(tr!("Export mesh…"), false)).clicked() {
             session.export_mesh_dialog();
         }

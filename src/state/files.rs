@@ -83,13 +83,13 @@ impl Session {
     }
 
     pub fn open_dialog(&mut self) {
-        #[cfg(target_os = "android")]
+        #[cfg(any(target_os = "ios", target_os = "android"))]
         {
-            if let Err(error) = crate::android_picker::open() {
+            if let Err(error) = crate::mobile_picker::open() {
                 self.status = tr_fmt!("Could not read the file: {0}", error);
             }
         }
-        #[cfg(not(target_os = "android"))]
+        #[cfg(not(any(target_os = "ios", target_os = "android")))]
         dialog::pick_open(self, "MagicaVoxel", &["vox"], |session, path| {
             session.request_open(&path);
         });
@@ -987,9 +987,9 @@ impl Session {
     }
 
     pub fn export_mesh_dialog(&mut self) {
-        #[cfg(target_os = "android")]
-        let name = crate::android_picker::export_name(&self.active().name);
-        #[cfg(not(target_os = "android"))]
+        #[cfg(any(target_os = "ios", target_os = "android"))]
+        let name = crate::mobile_picker::export_name(&self.active().name);
+        #[cfg(not(any(target_os = "ios", target_os = "android")))]
         let name = format!("{}.glb", self.active().name);
         let Some(path) = dialog::pick_save(Some(&self.export_summary()), "glTF", &["glb"], &name)
         else {

@@ -241,8 +241,13 @@ not update one from Google Play or the APK, and the other way round.
 
 iOS 16 or newer. The App Store release is in review.
 
-Files are in Froxel's folder, which the Files app shows. **Save As…** in the
-Scene sheet saves a model into any folder inside it.
+On iPhone and iPad, choose **Scene > Open…** and select a .vox file
+(up to 128 MiB) in Files, including iCloud Drive. Froxel edits a copy.
+**Save As…** saves it inside Froxel's folder in Files. **Export mesh…**
+writes a binary glTF (.glb) file to that folder.
+
+In Froxel Space on visionOS, use **Open…** to import a .vox file.
+**Export mesh…** saves a GLB alongside the existing USDZ export option.
 
 `froxel-<version>-ios-simulator.zip` is the simulator build for developers:
 unzip it and drag `Froxel.app` onto a booted simulator.

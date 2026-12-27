@@ -341,6 +341,7 @@ struct ControlPanel: View {
                 .keyboardShortcut("o", modifiers: .command)
             Button(L("New")) { model.replace(.blank) }
                 .keyboardShortcut("n", modifiers: .command)
+            Button(L("Export mesh…")) { model.exportGLB() }
             Button(L("Export USDZ")) { model.exportUSDZ() }
                 .disabled((model.state?.cellCount ?? 0) == 0)
             if let url = model.exported {

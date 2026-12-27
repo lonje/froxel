@@ -1569,13 +1569,14 @@ dependencies = [
 
 [[package]]
 name = "froxel"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "android-activity",
  "bytemuck",
  "candle-core",
  "candle-nn",
  "candle-transformers",
+ "cc",
  "eframe",
  "egui",
  "egui-wgpu",

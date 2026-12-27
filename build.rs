@@ -2,6 +2,14 @@
 //! stack.
 
 fn main() {
+    #[cfg(target_os = "macos")]
+    if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("ios") {
+        println!("cargo:rerun-if-changed=packaging/ios/VoxPicker.m");
+        cc::Build::new()
+            .file("packaging/ios/VoxPicker.m")
+            .flag("-fobjc-arc")
+            .compile("vox_picker");
+    }
     println!("cargo:rerun-if-changed=packaging/icons/froxel.ico");
     #[cfg(windows)]
     if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows") {

@@ -494,6 +494,19 @@ public final class TabletopModel {
         return written
     }
 
+    /// The model as GLB in Documents, under a free name.
+    @discardableResult
+    public func exportGLB() -> URL? {
+        var written: URL?
+        run { core in
+            let url = try core.exportGLB(in: Self.documentsFolder())
+            written = url
+            exported = url
+            status = L("Exported {0}.", url.lastPathComponent)
+        }
+        return written
+    }
+
     /// Put library model `entry` on the table as a copy. With unsaved
     /// changes the window asks first (`pendingReplacement`).
     public func openLibrary(_ entry: LibraryEntry, discard: Bool = false) {

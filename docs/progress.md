@@ -21,13 +21,16 @@ when the state below changes.
   verify the unsaved-scene prompt, cancellation, Save As, and Export mesh…
   to a .glb. Recheck the source file's hash and the exported glTF header.
   Repeat with a provider URI and, if available, Android 7–10.
-  Cloud validation: cargo check passed for ARM64, ARMv7, and wasm32;
-  four focused picker/import regression tests passed. Java compiled against
-  Android API 36 and D8 produced the picker DEX. APK/AAB packaging smoke
-  tests passed with stub native input, not a full Froxel install. The earlier
-  Linux native suite passed 1334 tests, ignored 11, and had 29 GPU test
-  failures because the cloud GPU lacks VIEW_FORMATS. Physical Android
-  verification is pending.
+  Verified on an Android 14 ARM64 emulator with a packaged APK. Both
+  Downloads and Documents/Froxel imports preserved the originals by SHA-256.
+  Cancel, non-VOX rejection, unsaved prompt, saving both copies and GLB
+  export passed. The emulator needs release-style SPIR-V metadata in debug
+  builds. Physical hardware remains untested.
+- Scene Open and Export mesh share one toolbar on Android, iOS and touch
+  Web. Files imports an editable copy on iPhone and iPad. The iOS simulator
+  binary linked locally. The visionOS shell also exposes the GLB exporter.
+  Mac: 1,366 native tests and five additional tests passed, including GPU.
+  Strict Clippy passed.
 
 - Render shadows (#10). CPU and GPU trace sunlight, emissive lighting and
   diffuse bounces from the surface intersection. A shadow can cross a voxel
