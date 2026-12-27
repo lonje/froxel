@@ -7,6 +7,28 @@ when the state below changes.
 
 ## Where things stand
 
+- Android third-party VOX import (#11): the Scene sheet has an **Open…**
+  action using Android's Storage Access Framework. The packaged picker
+  activity streams the selected content URI to app-private storage and
+  returns an editable copy through the existing unsaved-document prompt.
+  The store APK and AAB package the same helper. The Scene sheet also has
+  **Export mesh…** for GLB. The Android-specific Open action is also reached
+  by the editor's normal Open command. Test on a packaged debug APK (the raw
+  cargo-apk APK does not include the Java helper):
+  `APK_DIR=target/debug/apk KEYSTORE=... KEYSTORE_PASSWORD=... packaging/android/apk.sh`.
+  On an Android 11+ test device, push a valid .vox into Documents/Froxel or
+  Download with adb (not via Froxel), then select it in Scene > Open… and
+  verify the unsaved-scene prompt, cancellation, Save As, and Export mesh…
+  to a .glb. Recheck the source file's hash and the exported glTF header.
+  Repeat with a provider URI and, if available, Android 7–10.
+  Cloud validation: cargo check passed for ARM64, ARMv7, and wasm32;
+  four focused picker/import regression tests passed. Java compiled against
+  Android API 36 and D8 produced the picker DEX. APK/AAB packaging smoke
+  tests passed with stub native input, not a full Froxel install. The earlier
+  Linux native suite passed 1334 tests, ignored 11, and had 29 GPU test
+  failures because the cloud GPU lacks VIEW_FORMATS. Physical Android
+  verification is pending.
+
 - Render shadows (#10). CPU and GPU trace sunlight, emissive lighting and
   diffuse bounces from the surface intersection. A shadow can cross a voxel
   face without changing the silhouette of the casting model. Keep the

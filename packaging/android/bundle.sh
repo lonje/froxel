@@ -57,10 +57,12 @@ fi
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
+"$root/packaging/android/picker.sh" "$apk_dir/AndroidManifest.xml" "$work/picker" "$android_jar" "$tools"
+
 # Resources and manifest in proto format, with the store version.
 "$tools/aapt2" compile --dir "$root/packaging/android/res" -o "$work/res.zip"
 "$tools/aapt2" link --proto-format -o "$work/linked.apk" -I "$android_jar" \
-  --manifest "$apk_dir/AndroidManifest.xml" --auto-add-overlay \
+  --manifest "$work/picker/AndroidManifest.xml" --auto-add-overlay \
   --version-code "$code" --version-name "$version" --replace-version \
   "$work/res.zip"
 
@@ -68,6 +70,8 @@ trap 'rm -rf "$work"' EXIT
 mkdir -p "$work/base/manifest"
 (cd "$work/base" && unzip -q "$work/linked.apk")
 mv "$work/base/AndroidManifest.xml" "$work/base/manifest/"
+mkdir -p "$work/base/dex"
+cp "$work/picker/dex/classes.dex" "$work/base/dex/classes.dex"
 (cd "$work/base" && unzip -q "$apk_dir/froxel.apk" 'lib/*')
 "$root/packaging/android/oidn.sh" "$work/base"
 (cd "$work/base" && zip -qr -X "$work/base.zip" .)

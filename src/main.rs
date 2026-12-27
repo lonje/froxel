@@ -25,6 +25,8 @@
 #[macro_use]
 mod i18n;
 
+#[cfg(any(target_os = "android", test))]
+mod android_picker;
 mod background;
 mod bevel;
 #[cfg_attr(target_arch = "wasm32", allow(dead_code))]

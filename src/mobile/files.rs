@@ -304,6 +304,41 @@ fn failed_open_keeps_the_current_save_target() {
     assert!(session.has_unsaved_changes());
 }
 
+#[cfg(test)]
+#[test]
+fn imported_vox_uses_the_unsaved_prompt_and_exports_a_glb() {
+    let dir = tempfile::tempdir().unwrap();
+    let source = include_bytes!("../../tests/fixtures/magicavoxel.vox");
+    let original = dir.path().join("third-party.vox");
+    crate::fs::write(&original, source).unwrap();
+    let mut session = Session::new();
+    session.mark_unsaved();
+    let mut mobile = MobileUi::default();
+    request(
+        &mut session,
+        &mut mobile,
+        NextDocument::Library("third-party".into(), source.to_vec()),
+    );
+    assert!(session.has_unsaved_changes());
+    let Some(FilePrompt::Unsaved(next)) = mobile.prompt.take() else {
+        panic!("opening the selected file must ask about unsaved changes");
+    };
+    switch(&mut session, &mut mobile, next);
+    assert!(mobile.prompt.is_none());
+    assert!(session.path.is_none());
+    assert!(session.has_unsaved_changes());
+    assert!(session
+        .objects
+        .iter()
+        .any(|object| !object.cells.is_empty()));
+    let copy = dir.path().join("third-party copy.vox");
+    session.save_document_to(&copy, true).unwrap();
+    let glb = dir.path().join("third-party.glb");
+    crate::export::export_glb(&session, &glb).unwrap();
+    assert_eq!(&crate::fs::read(glb).unwrap()[..4], b"glTF");
+    assert_eq!(crate::fs::read(original).unwrap().as_slice(), source);
+}
+
 /// The phone's file prompts in every language: no text cut off.
 #[cfg(test)]
 #[test]

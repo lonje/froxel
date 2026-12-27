@@ -772,6 +772,13 @@ jobs:
           cp "$apk" "dist/store/froxel-$VERSION-android.apk"
           aab=$(KEYSTORE="$CARGO_APK_RELEASE_KEYSTORE" packaging/android/bundle.sh)
           cp "$aab" "dist/store/froxel-$VERSION-android.aab"
+          # Both channels must carry the system picker Activity for VOX import.
+          unzip -Z1 "$apk" >"$RUNNER_TEMP/apk-picker.txt"
+          unzip -Z1 "$aab" >"$RUNNER_TEMP/aab-picker.txt"
+          grep -qx classes.dex "$RUNNER_TEMP/apk-picker.txt"
+          grep -qx base/dex/classes.dex "$RUNNER_TEMP/aab-picker.txt"
+          "$tools/aapt2" dump xmltree "$apk" --file AndroidManifest.xml >"$RUNNER_TEMP/apk-manifest.txt"
+          grep -q 'com.lonje.froxel.VoxPickerActivity' "$RUNNER_TEMP/apk-manifest.txt"
           # With mobile-oidn, Open Image Denoise for both ABIs, in the APK and the bundle.
           if [ -n "$OIDN_ANDROID" ]; then
             unzip -Z1 "$apk" >"$RUNNER_TEMP/apk.txt"

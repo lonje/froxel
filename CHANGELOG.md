@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Fixed
+
+- Android: open third-party .vox files through the system document picker,
+  including files not owned by Froxel in shared storage. The original stays
+  untouched; Save As writes the editable copy (#11).
+- Put GLB mesh export directly in the Android Scene sheet.
+
 ## 0.10.0 – 2026-12-26
 
 ### Added

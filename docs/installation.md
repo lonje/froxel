@@ -220,7 +220,13 @@ phone's storage on Android 11 and newer. On Android 7 to 10 they are in
 computer over USB, can open the folder. **Save As…** in the Scene sheet (the
 menu button at the top left) saves a model into another folder: any one in
 `Documents` or `Download` on Android 11 and newer, and any one inside the
-app's own on Android 7 to 10. The sheet's file list opens the same folders. On
+app's own on Android 7 to 10. The sheet's file list opens the same folders.
+**Open…** in the Scene sheet opens the Android system file picker. Select a
+third-party .vox file in Documents, Download, or another document provider;
+Froxel opens an editable copy (up to 128 MiB), leaving the original untouched.
+Use **Save As…** to save it. **Export mesh…** writes a binary glTF (.glb) file
+in Froxel's documents folder; the Inspector's Export section has mesh options.
+Render mode can save a PNG. On
 Android 11 and newer the files stay when the app is removed, but Android does
 not let a new install list them, nor files other apps put in the folder. On
 Android 7 to 10 removing the app deletes them. Version 0.8.2 and older kept
