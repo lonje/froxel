@@ -312,7 +312,12 @@ fn a_template_rebuilt_from_a_block_in_two_colours_is_the_same_on_every_run() {
     bytes[named] = b'X';
     let model = find(&bytes, 0, b"XYZI") + 12;
     let count = u32::from_le_bytes(bytes[model..model + 4].try_into().unwrap()) as usize;
-    for voxel in bytes[model + 4..].chunks_exact_mut(4).take(count) {
+    for voxel in bytes[model + 4..]
+        .as_chunks_mut::<4>()
+        .0
+        .iter_mut()
+        .take(count)
+    {
         voxel[3] = 3 + (voxel[0] ^ voxel[1] ^ voxel[2]) % 2;
     }
     let template = || {

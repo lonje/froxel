@@ -947,7 +947,9 @@ code and what the program printed, for the architectures that the label names.
 The release build starts Froxel on each architecture itself, with a desktop
 and without one (`tools/windows_launch.py`).
 `gh workflow run windows-launch.yml` does it for a commit, and with
-`-f tag=v<version>` for a published release.
+`-f tag=v<version>` for a published release. Add `-f draft=true` for an unpublished
+draft targeting the selected commit. Only the download job has write access.
+Each runner checks the ZIP against the GitHub asset digest before extraction.
 
 For the older versions, declare
 `Microsoft.VCRedist.2015+.<arch>` per installer. In [WinGet PR #508626](https://github.com/microsoft/winget-pkgs/pull/508626)

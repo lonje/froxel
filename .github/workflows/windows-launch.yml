@@ -2,7 +2,7 @@ name: Windows launch
 
 # Opens Froxel's window on Windows for each architecture, and starts Froxel without a
 # desktop, as winget's validation seems to do on arm64 (tools/windows_launch.py).
-# With `tag` it checks a published release, without it this commit's own build.
+# With `tag` it checks a release, without it this commit's own build.
 on:
   workflow_dispatch:
     inputs:
@@ -10,6 +10,10 @@ on:
         description: Release to check, such as v0.9.0 (empty builds this commit)
         required: false
         default: ""
+      draft:
+        description: Fetch the unpublished draft for this commit (requires tag)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -19,7 +23,42 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Drafts require push access. Never check out code or run the downloaded files here.
+  fetch:
+    if: inputs.draft
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Fetch draft ZIPs and GitHub digests
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^v[0-9]+[.][0-9]+[.][0-9]+$ ]]
+          gh release view "$TAG" -R "$GITHUB_REPOSITORY" --json isDraft,targetCommitish,assets > release.json
+          jq -e '.isDraft and .targetCommitish == env.GITHUB_SHA' release.json
+          mkdir dist
+          for arch in x86 x64 arm64; do
+            file="froxel-${TAG#v}-windows-$arch.zip"
+            digest=$(jq -er --arg file "$file" '.assets[] | select(.name == $file) | .digest' release.json)
+            [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+            gh release download "$TAG" -R "$GITHUB_REPOSITORY" -p "$file" -D dist
+            echo "${digest#sha256:}  $file" >> dist/checksums.txt
+          done
+          cd dist
+          sha256sum -c checksums.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows-draft
+          path: dist/
+          retention-days: 1
+          compression-level: 0
+
   launch:
+    needs: fetch
+    if: ${{ !cancelled() && (!inputs.draft || needs.fetch.result == 'success') }}
     name: ${{ matrix.arch }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 90
@@ -37,7 +76,7 @@ jobs:
       - name: Test the check itself
         run: python tests/windows_launch.py
       - name: Download the release
-        if: inputs.tag != ''
+        if: inputs.tag != '' && !inputs.draft
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
@@ -45,7 +84,23 @@ jobs:
         run: |
           gh release download $env:TAG -R $env:GITHUB_REPOSITORY -p "froxel-*-windows-${{ matrix.arch }}.zip" -D dist
           if ($LASTEXITCODE -ne 0) { exit 1 }
-          Expand-Archive (Get-Item dist/*.zip) dist/app
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: inputs.draft
+        with:
+          name: windows-draft
+          path: dist
+      - name: Verify and unpack the selected ZIP
+        if: inputs.tag != ''
+        shell: pwsh
+        run: |
+          $zip = Get-Item dist/*-windows-${{ matrix.arch }}.zip -ErrorAction Stop
+          if ($zip.Count -ne 1) { throw 'Expected one ZIP' }
+          if (${{ inputs.draft && '1' || '0' }}) {
+            $hash = (Get-FileHash $zip.FullName -Algorithm SHA256).Hash
+            if ((Get-Content dist/checksums.txt) -notcontains "$hash  $($zip.Name)") { throw 'Digest mismatch' }
+            Write-Host "$hash  $($zip.Name)"
+          }
+          Expand-Archive $zip.FullName dist/app
           Copy-Item (Get-ChildItem dist/app -Recurse -Filter froxel.exe).DirectoryName app -Recurse
       - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # v1
         if: inputs.tag == ''

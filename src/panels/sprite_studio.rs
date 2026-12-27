@@ -755,7 +755,7 @@ fn preview(sheet: &Sheet, largest: usize) -> egui::ColorImage {
     }
     let mut thinned = Vec::with_capacity(size[0] * size[1] * 4);
     for row in sheet.rgba.chunks_exact(width * 4).step_by(step) {
-        for pixel in row.chunks_exact(4).step_by(step) {
+        for pixel in row.as_chunks::<4>().0.iter().step_by(step) {
             thinned.extend_from_slice(pixel);
         }
     }

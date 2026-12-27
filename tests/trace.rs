@@ -1942,7 +1942,7 @@ fn orthographic_strand_cubes_are_lit_evenly() {
         (session.sun_elevation, session.sun_azimuth) = sun;
         for (tracer, rgba, [_, normals]) in tracers.frames(&session, size) {
             let mut sides: Vec<([f32; 3], Vec<u8>)> = Vec::new();
-            for (pixel, normal) in rgba.chunks_exact(4).zip(&normals) {
+            for (pixel, normal) in rgba.as_chunks::<4>().0.iter().zip(&normals) {
                 if *normal == [0.0; 3] {
                     continue;
                 }

@@ -639,7 +639,11 @@ impl Tracer {
         };
         let written = frame.and_then(|mut rgba| {
             if let Some(bones) = &saving.bones {
-                let pixels = rgba.chunks_exact_mut(4).zip(bones.chunks_exact(4));
+                let pixels = rgba
+                    .as_chunks_mut::<4>()
+                    .0
+                    .iter_mut()
+                    .zip(bones.as_chunks::<4>().0.iter());
                 for (pixel, bone) in pixels.filter(|(_, bone)| bone[3] != 0) {
                     pixel.copy_from_slice(bone);
                 }
@@ -1351,8 +1355,10 @@ struct Saving {
 /// The copied sums ([`Tracer::copy_pixels`]), pixel by pixel.
 fn pixels(bytes: &[u8]) -> impl Iterator<Item = GpuPixel> + '_ {
     bytes
-        .chunks_exact(size_of::<GpuPixel>())
-        .map(bytemuck::pod_read_unaligned)
+        .as_chunks::<{ size_of::<GpuPixel>() }>()
+        .0
+        .iter()
+        .map(|pixel| bytemuck::pod_read_unaligned(pixel))
 }
 
 /// Every pixel's sums as the averages [`Tracer::finish_post`] works on.
