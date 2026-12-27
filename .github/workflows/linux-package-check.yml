@@ -37,7 +37,8 @@ jobs:
           packaging/linux/aur/generate.sh "${TAG#v}" SHA256SUMS.txt arch
       - name: Build, install and run as an ordinary Arch user
         run: |
-          docker run --rm -i -v "$PWD/arch:/source:ro" archlinux:base-devel bash -seu <<'ARCH'
+          mkdir packages
+          docker run --rm -i -v "$PWD/packages:/out" -v "$PWD/arch:/source:ro" archlinux:base-devel bash -seu <<'ARCH'
           pacman -Syu --noconfirm --needed hicolor-icon-theme libxkbcommon vulkan-icd-loader
           useradd -m builder
           cp -r /source /tmp/package
@@ -52,7 +53,15 @@ jobs:
           pacman -Qkk froxel-bin
           runuser -u builder -- froxel --version
           runuser -u builder -- froxel run --list >/dev/null
+          cp froxel-bin-*-x86_64.pkg.tar.zst /out/
           ARCH
+          tar --zstd -xf packages/*.pkg.tar.zst usr/bin/froxel
+          python3 tools/privacy.py usr/bin/froxel
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: arch-x86_64
+          path: packages/*.pkg.tar.zst
+          if-no-files-found: error
 
   flatpak:
     if: inputs.target != 'arch'
@@ -79,11 +88,20 @@ jobs:
           set -euo pipefail
           manifest=manifest/com.lonje.Froxel.yml
           flatpak-builder --user --install-deps-from=flathub --download-only --disable-rofiles-fuse build "$manifest"
-          flatpak-builder --user --disable-download --disable-rofiles-fuse --force-clean --install build "$manifest"
+          flatpak-builder --user --disable-download --disable-rofiles-fuse --force-clean --repo=repo --default-branch=stable build "$manifest"
+          bundle="froxel-${TAG#v}-x86_64.flatpak"
+          flatpak build-bundle --runtime-repo=https://dl.flathub.org/repo/flathub.flatpakrepo repo "$bundle" com.lonje.Froxel stable
+          flatpak install --user --noninteractive --bundle "./$bundle"
+          python3 tools/privacy.py "$(flatpak info --user --show-location com.lonje.Froxel)/files/bin/froxel"
           flatpak info --user com.lonje.Froxel
       - name: Exercise the installed editor on an isolated desktop
         run: |
           xvfb-run -a -s '-screen 0 1280x800x24' dbus-run-session -- bash packaging/linux/check-flatpak.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: flatpak-x86_64
+          path: froxel-*-x86_64.flatpak
+          if-no-files-found: error
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:

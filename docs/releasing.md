@@ -1217,3 +1217,16 @@ These take a pull request by hand from the `recipes-<version>` artifact:
   with `src` replaced by `fetchFromGitHub` at the tag and `cargoLock` by
   `cargoHash`; `nix-build -A froxel` prints the hash to put there.
 
+
+### Direct Arch Linux and Flatpak downloads
+
+Until the respective store is available, distribute installable x86_64
+packages through GitHub Releases for each stable version. After publishing
+the Linux archives, dispatch linux-package-check.yml with the published tag
+and both targets. Require both jobs to pass and inspect the capture.
+Download arch-x86_64 and flatpak-x86_64 from that same run. Verify the
+version and artifact digests. Attach the .pkg.tar.zst, .flatpak and their
+SHA256SUMS-linux-packages.txt to that tag without replacing existing files.
+Download them again, verify both hashes, then update and check the direct
+links on lonje.com. A recipe, manifest or CI artifact link is insufficient.
+Do not claim AUR or Flathub availability until independently confirmed.
