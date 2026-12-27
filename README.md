@@ -8,7 +8,7 @@ macOS, Windows, Linux, FreeBSD, Android, iOS, and the browser.
 </p>
 
 <p align="center">
-<a href="https://github.com/theromis/Froxel/releases/latest"><b>Download</b></a> ·
+<a href="https://github.com/lonje/froxel/releases/latest"><b>Download</b></a> ·
 <a href="#mcp-let-an-agent-build-models">MCP</a> ·
 <a href="#scripting">Scripting</a> ·
 <a href="#godot-and-blender">Bridges</a> ·
@@ -85,16 +85,16 @@ export GLB models and make transparent sprite sheets in 4, 8 or 16 directions.
 | System | Install |
 |---|---|
 | macOS 11+ | `brew install --cask theromis/froxel/froxel`, or the signed and notarized `.dmg` |
-| Windows 10 1809+ | [Microsoft Store](https://apps.microsoft.com/detail/9NZZHD2J1JJZ), or `scoop bucket add froxel https://github.com/theromis/Froxel` then `scoop install froxel` |
+| Windows 10 1809+ | [Microsoft Store](https://apps.microsoft.com/detail/9NZZHD2J1JJZ), or `scoop bucket add froxel https://github.com/lonje/froxel` then `scoop install froxel` |
 | Debian, Ubuntu | Froxel's apt repository ([commands](docs/installation.md#debian-ubuntu-mint-pop_os)), or the `.deb` |
 | Fedora, RHEL 8+ | `sudo dnf copr enable theromis/froxel && sudo dnf install froxel` |
 | openSUSE | Froxel's OBS repository ([commands](docs/installation.md#opensuse)) |
-| Any Linux | `sudo snap install froxel`, `brew install theromis/froxel/froxel`, `nix run github:theromis/Froxel`, or the `.tar.gz` |
+| Any Linux | `sudo snap install froxel`, `brew install theromis/froxel/froxel`, `nix run github:lonje/froxel`, or the `.tar.gz` |
 | FreeBSD | the `.tar.gz` |
 | Android 7.0+ | [Google Play](https://play.google.com/store/apps/details?id=com.lonje.froxel), or the `.apk` |
 | Godot 4.3+, Blender 4.2+ | the add-on zips ([Godot and Blender](#godot-and-blender)) |
 
-Files are on the [latest release](https://github.com/theromis/Froxel/releases/latest)
+Files are on the [latest release](https://github.com/lonje/froxel/releases/latest)
 with a `SHA256SUMS.txt`. Froxel is not in any distribution's own repositories
 yet: `apt` and `dnf` find it only after Froxel's repository is added.
 [docs/installation.md](docs/installation.md) has every channel and system,
@@ -132,7 +132,11 @@ computer, set `FROXEL_MOBILE_UI` to `tablet`, `1` or `landscape`.
 
 ## In a browser
 
-Open <https://theromis.github.io/Froxel/app/>. It is the same editor, compiled to
+If you saved models at the [previous address](https://theromis.github.io/Froxel/app/),
+open them there under **File > Your files**, download them and open the files
+at the new address. Each site has its own browser storage.
+
+Open <https://lonje.github.io/froxel/app/>. It is the same editor, compiled to
 WebAssembly, and it keeps the files in the browser's storage. To build the
 page and open it on this machine, use Python 3.12 or newer (the `python3`
 that comes with macOS is older):
@@ -259,12 +263,12 @@ every step, fit to reference views). Adding the server does not install it:
 copy the `skills/froxel` folder into `~/.claude/skills/`, or without a clone:
 
 ```sh
-mkdir -p ~/.claude/skills/froxel && curl -fsSL https://raw.githubusercontent.com/theromis/Froxel/main/skills/froxel/SKILL.md -o ~/.claude/skills/froxel/SKILL.md
+mkdir -p ~/.claude/skills/froxel && curl -fsSL https://raw.githubusercontent.com/lonje/froxel/main/skills/froxel/SKILL.md -o ~/.claude/skills/froxel/SKILL.md
 ```
 
-Or add it to any MCP client's config. Releases from 0.3.4 on also go to the
+Or add it to any MCP client's config. Version 0.9.0 is in the
 official MCP Registry as `io.github.theromis/froxel`, a container image that
-runs it headless (`docker run -i --rm ghcr.io/theromis/froxel-mcp`); see
+runs it headless (`docker run -i --rm ghcr.io/theromis/froxel-mcp:0.9.0`); see
 [docs/registries.md](docs/registries.md).
 
 ```json
@@ -456,7 +460,7 @@ You need [Rust](https://rustup.rs). On Linux, the editor loads Wayland or X11 an
 Vulkan at run time, so the build needs no `-dev` packages.
 
 ```sh
-git clone https://github.com/theromis/Froxel
+git clone https://github.com/lonje/froxel
 cd Froxel
 cargo run --release -- examples/frog.vox
 ```

@@ -197,7 +197,7 @@ jobs:
           }
 
   # The bucket is this repository's bucket/ folder (`scoop bucket add froxel
-  # https://github.com/theromis/Froxel`), so the new manifest is a commit on main.
+  # https://github.com/lonje/froxel`), so the new manifest is a commit on main.
   scoop:
     name: Scoop
     needs: manifests

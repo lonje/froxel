@@ -12,7 +12,7 @@ set -euo pipefail
 version=${1:?version}
 assets=${2:?assets dir}
 overlay=${3:?overlay dir}
-repo=${REPOSITORY:-theromis/Froxel}
+repo=${REPOSITORY:-lonje/froxel}
 url="https://github.com/$repo"
 dir="$overlay/media-gfx/froxel-bin"
 mkdir -p "$dir"

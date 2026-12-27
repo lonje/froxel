@@ -3,14 +3,14 @@ Categories:
   - Graphics
 License: MIT
 AuthorName: Roman Vasilyev
-SourceCode: https://github.com/theromis/Froxel
-IssueTracker: https://github.com/theromis/Froxel/issues
-Changelog: https://github.com/theromis/Froxel/blob/HEAD/CHANGELOG.md
+SourceCode: https://github.com/lonje/froxel
+IssueTracker: https://github.com/lonje/froxel/issues
+Changelog: https://github.com/lonje/froxel/blob/HEAD/CHANGELOG.md
 
 AutoName: Froxel
 
 RepoType: git
-Repo: https://github.com/theromis/Froxel.git
+Repo: https://github.com/lonje/froxel.git
 
 Builds:
   - versionName: 0.3.4

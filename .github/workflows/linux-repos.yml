@@ -263,7 +263,7 @@ jobs:
       - name: Update the cask and the formula
         env:
           DEPLOY_KEY: ${{ secrets.HOMEBREW_TAP_DEPLOY_KEY }}
-          TAP: ${{ vars.HOMEBREW_TAP || format('{0}/homebrew-froxel', github.repository_owner) }}
+          TAP: ${{ vars.HOMEBREW_TAP || 'theromis/homebrew-froxel' }}
           REPOSITORY: ${{ github.repository }}
           VERSION: ${{ needs.assets.outputs.version }}
         run: |

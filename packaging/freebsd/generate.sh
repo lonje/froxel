@@ -41,7 +41,7 @@ CATEGORIES=	graphics
 
 MAINTAINER=	${MAINTAINER_EMAIL:-ports@FreeBSD.org}
 COMMENT=	Voxel editor with a path tracer and an MCP server
-WWW=		https://github.com/theromis/Froxel
+WWW=		https://github.com/lonje/froxel
 
 LICENSE=	MIT
 LICENSE_FILE=	\${WRKSRC}/LICENSE
@@ -53,8 +53,8 @@ RUN_DEPENDS=	vulkan-loader>0:graphics/vulkan-loader \\
 
 USES=		cargo
 USE_GITHUB=	yes
-GH_ACCOUNT=	theromis
-GH_PROJECT=	Froxel${GH_TAGNAME:+
+GH_ACCOUNT=	lonje
+GH_PROJECT=	froxel${GH_TAGNAME:+
 GH_TAGNAME=	$GH_TAGNAME}
 
 PLIST_FILES=	bin/froxel \\

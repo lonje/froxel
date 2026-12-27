@@ -8,4 +8,4 @@ platform = "osx"
 # Opens the README in the browser from the itch app.
 [[actions]]
 name = "manual"
-path = "https://github.com/theromis/Froxel#readme"
+path = "https://github.com/lonje/froxel#readme"

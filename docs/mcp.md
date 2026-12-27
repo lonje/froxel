@@ -69,15 +69,16 @@ docker run -i --rm froxel-mcp
 Files the server opens or writes are inside the container; mount a folder
 with `-v` to reach them.
 
-Each published release (not a pre-release) is also built as
-`ghcr.io/theromis/froxel-mcp:<version>` for amd64 and arm64 by
-`.github/workflows/mcp-registry.yml`, which then publishes `server.json` to
-the official MCP Registry as `io.github.theromis/froxel`, so registry clients
-start it as
+The published 0.9.0 server is available for amd64 and arm64 under
+`io.github.theromis/froxel` in the MCP Registry. Run it with
 
 ```sh
-docker run -i --rm ghcr.io/theromis/froxel-mcp:<version>
+docker run -i --rm ghcr.io/theromis/froxel-mcp:0.9.0
 ```
+
+The release workflow now targets `io.github.lonje/froxel` and
+`ghcr.io/lonje/froxel-mcp`. Check the registry for a published version
+before switching clients.
 
 The image carries the label `io.modelcontextprotocol.server.name` the
 registry checks. Glama builds the same `Dockerfile` (`glama.json` names the

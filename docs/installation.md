@@ -1,7 +1,7 @@
 # Installing Froxel
 
 Every release is on the
-[releases page](https://github.com/theromis/Froxel/releases/latest) as plain
+[releases page](https://github.com/lonje/froxel/releases/latest) as plain
 files, with a `SHA256SUMS.txt`. The package managers and stores below install
 the same build and keep it updated.
 
@@ -63,7 +63,7 @@ terminal and `.vox` files open in the app.
 **Scoop** (updates with `scoop update froxel`):
 
 ```powershell
-scoop bucket add froxel https://github.com/theromis/Froxel
+scoop bucket add froxel https://github.com/lonje/froxel
 scoop install froxel
 ```
 
@@ -98,8 +98,8 @@ Froxel's apt repository, Debian 10+ and Ubuntu 20.04+ (updates with
 `sudo apt upgrade`):
 
 ```sh
-sudo curl -fsSLo /usr/share/keyrings/froxel.gpg https://theromis.github.io/Froxel/froxel.gpg
-echo "deb [signed-by=/usr/share/keyrings/froxel.gpg] https://theromis.github.io/Froxel stable main" \
+sudo curl -fsSLo /usr/share/keyrings/froxel.gpg https://lonje.github.io/froxel/froxel.gpg
+echo "deb [signed-by=/usr/share/keyrings/froxel.gpg] https://lonje.github.io/froxel stable main" \
   | sudo tee /etc/apt/sources.list.d/froxel.list
 sudo apt update && sudo apt install froxel
 ```
@@ -178,11 +178,11 @@ brew install theromis/froxel/froxel
 Run it from the flake, which builds `main`:
 
 ```sh
-nix run github:theromis/Froxel
+nix run github:lonje/froxel
 ```
 
-or a release tag: `nix run github:theromis/Froxel/v0.3.5`. To keep it,
-`nix profile install github:theromis/Froxel`.
+or a release tag: `nix run github:lonje/froxel/v0.3.5`. To keep it,
+`nix profile install github:lonje/froxel`.
 
 ### Any other Linux
 
@@ -243,7 +243,11 @@ unzip it and drag `Froxel.app` onto a booted simulator.
 
 ## Browser
 
-Open <https://theromis.github.io/Froxel/app/>; there is nothing to install. You can also
+If you saved models at the [previous address](https://theromis.github.io/Froxel/app/),
+open them there under **File > Your files**, download them and open the files
+at the new address. Each site has its own browser storage.
+
+Open <https://lonje.github.io/froxel/app/>; there is nothing to install. You can also
 build the page with Python 3.12 or newer (the `python3` that comes with macOS
 is older) and open it on your own machine, or put the folder on a site of
 yours ([web.md](web.md)):
@@ -273,7 +277,7 @@ You need [Rust](https://rustup.rs). On Linux the editor loads Wayland or X11
 and Vulkan at run time, so the build needs no `-dev` packages.
 
 ```sh
-git clone https://github.com/theromis/Froxel
+git clone https://github.com/lonje/froxel
 cd Froxel
 cargo run --release -- examples/frog.vox
 ```

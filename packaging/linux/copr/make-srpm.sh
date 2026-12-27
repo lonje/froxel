@@ -10,7 +10,7 @@ set -euo pipefail
 version=${1:?version}
 assets=${2:?assets dir}
 out=${3:?out-dir}
-repo=${REPOSITORY:-theromis/Froxel}
+repo=${REPOSITORY:-lonje/froxel}
 here=$(cd "$(dirname "$0")" && pwd)
 
 top=$(mktemp -d)

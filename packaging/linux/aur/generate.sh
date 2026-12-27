@@ -11,7 +11,7 @@ set -euo pipefail
 version=${1:?version}
 sums=${2:?SHA256SUMS.txt}
 out=${3:?out-dir}
-repo=${REPOSITORY:-theromis/Froxel}
+repo=${REPOSITORY:-lonje/froxel}
 url="https://github.com/$repo"
 arches=(x86_64 aarch64 riscv64)
 

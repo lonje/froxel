@@ -1,6 +1,6 @@
 # Progress and hand-off
 
-State of the work as of 2026-12-24, for a contributor who
+State of the work as of 2026-12-27, for a contributor who
 picks it up. Read [CLAUDE.md](../CLAUDE.md) first: its layout, test, parity,
 formatting, release and Git rules apply to every agent. Update this file
 when the state below changes.
@@ -57,8 +57,9 @@ when the state below changes.
   `lockf -k "$HOME/.cache/one-build.lock" python3 tools/build_web.py`. Not
   tried yet: Firefox, Safari, a real touch screen, a trackpad, and Save Render
   with Bloom.
-  Its address is <https://theromis.github.io/Froxel/app/>, chosen on
-  2026-12-24; it must stay, or people lose sight of their files. The `apt` job
+  The repository moved to lonje/froxel on 2026-12-27. Keep the old editor
+  at <https://theromis.github.io/Froxel/app/> available for saved files.
+  The new editor is <https://lonje.github.io/froxel/app/>. The `apt` job
   of `linux-repos.yml` publishes it
   ([releasing.md](releasing.md#browser-version)).
 - [0.10.0 preparation checklist](release-0.10.0.md) (store build 100099).

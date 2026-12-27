@@ -53,12 +53,14 @@ not done.
 
 ## Official MCP Registry
 
-`server.json` names the server `io.github.theromis/froxel` and one package:
-the OCI image `ghcr.io/theromis/froxel-mcp:<version>`, run over stdio. The
+Version 0.9.0 remains available as `io.github.theromis/froxel` with
+`ghcr.io/theromis/froxel-mcp:0.9.0`. For future releases,
+`server.json` names the server `io.github.lonje/froxel` and one package:
+the OCI image `ghcr.io/lonje/froxel-mcp:<version>`, run over stdio. The
 image is the repository's `Dockerfile`: Debian with that release's Linux
 build, `ENTRYPOINT ["froxel", "mcp"]`, and the label
 `io.modelcontextprotocol.server.name`, which the registry checks against the
-name. A client starts it as `docker run -i --rm ghcr.io/theromis/froxel-mcp:<version>`;
+name. A client starts it as `docker run -i --rm ghcr.io/lonje/froxel-mcp:<version>`;
 it is the headless server, so no window, `--connect`, screenshots, or files
 outside the container.
 
@@ -73,7 +75,7 @@ pre-release) or by hand with a tag:
    (the job's `id-token: write`), and runs `mcp-publisher publish`.
 
 ```sh
-gh workflow run mcp-registry.yml -f tag=v0.3.3
+gh workflow run mcp-registry.yml -f tag="$TAG"  # use a tag with the Lonje identity
 ```
 
 To be done once, by hand:
@@ -82,7 +84,7 @@ To be done once, by hand:
   Packages → froxel-mcp → Package settings → Change visibility. A private
   image cannot be pulled by clients.
 - The first publish creates the entry; check it at
-  `https://registry.modelcontextprotocol.io/v0/servers?search=io.github.theromis/froxel`.
+  `https://registry.modelcontextprotocol.io/v0/servers?search=io.github.lonje/froxel`.
 
 Locally, `mcp-publisher validate server.json` (Homebrew: `brew install
 mcp-publisher`) checks the file. To bump mcp-publisher, change
@@ -98,7 +100,7 @@ done:
 
 1. Sign in at https://glama.ai with GitHub (`theromis`).
 2. https://glama.ai/mcp/servers → **Add Server**, repository
-   `https://github.com/theromis/Froxel`.
+   `https://github.com/lonje/froxel`.
 3. When it is listed, **Claim** it; the claim is checked against `glama.json`.
 
 The `Dockerfile`'s default `FROXEL_VERSION` is the current release, since
@@ -109,7 +111,7 @@ Glama builds it without build arguments.
 A web form, not a file. Not yet done. https://mcp.so/submit?type=server asks
 for:
 
-- **Repository URL**: `https://github.com/theromis/Froxel`
+- **Repository URL**: `https://github.com/lonje/froxel`
 - **Name**: `Froxel`
 
 At the time of writing the form takes a one-time $39 fee for a listing that
@@ -140,8 +142,8 @@ For the web forms (Glama, mcp.so, directories that ask for a description):
 - **Category**: 3D, design, game development
 - **License**: MIT
 - **Install**: `froxel mcp` from a release
-  (https://github.com/theromis/Froxel/releases), or the image
-  `ghcr.io/theromis/froxel-mcp`
+  (https://github.com/lonje/froxel/releases), or the image
+  `ghcr.io/lonje/froxel-mcp`
 
 ## Blender Extensions
 
@@ -185,8 +187,8 @@ went like this:
      the glTF it writes.
    - **Images**: `docs/images/blender-bridge.jpg`; the icon
      `packaging/icons/hicolor/256x256.png`.
-   - **Website**: https://github.com/theromis/Froxel/blob/main/docs/bridges.md#blender
-   - **Report issues**: https://github.com/theromis/Froxel/issues
+   - **Website**: https://github.com/lonje/froxel/blob/main/docs/bridges.md#blender
+   - **Report issues**: https://github.com/lonje/froxel/issues
 4. Submit for review. The reviewers may ask about `network`; the answer is
    that it is loopback only and Blender's Allow Online Access setting is
    about the internet.
@@ -224,13 +226,13 @@ signed in):
 | Category | 3D Tools |
 | License | MIT |
 | Repository host | Custom |
-| Repository URL | https://github.com/theromis/Froxel |
-| Issues URL | https://github.com/theromis/Froxel/issues |
+| Repository URL | https://github.com/lonje/froxel |
+| Issues URL | https://github.com/lonje/froxel/issues |
 | Minimum Godot version | 4.3 |
 | Asset Version | the release, e.g. `0.3.3` |
-| Download Commit/URL | `https://github.com/theromis/Froxel/releases/download/v0.3.3/froxel-0.3.3-godot-assetlib.zip` |
-| Icon URL | `https://raw.githubusercontent.com/theromis/Froxel/main/packaging/icons/hicolor/256x256.png` |
-| Preview 1 (image) | `https://raw.githubusercontent.com/theromis/Froxel/main/docs/images/godot-bridge.jpg` |
+| Download Commit/URL | `https://github.com/lonje/froxel/releases/download/v0.3.3/froxel-0.3.3-godot-assetlib.zip` |
+| Icon URL | `https://raw.githubusercontent.com/lonje/froxel/main/packaging/icons/hicolor/256x256.png` |
+| Preview 1 (image) | `https://raw.githubusercontent.com/lonje/froxel/main/docs/images/godot-bridge.jpg` |
 
 Description:
 
@@ -243,8 +245,8 @@ Description:
 > scene that no longer needs Froxel, and the plugin's bake.gd bakes a list
 > of variants with headless Godot. The glb's markers (collision boxes, connectors) come along as
 > nodes. It talks only to 127.0.0.1, with the token from the session file.
-> Needs Froxel 0.2.0 or later: https://github.com/theromis/Froxel/releases.
-> Guide: https://github.com/theromis/Froxel/blob/main/docs/bridges.md#godot
+> Needs Froxel 0.2.0 or later: https://github.com/lonje/froxel/releases.
+> Guide: https://github.com/lonje/froxel/blob/main/docs/bridges.md#godot
 
 A moderator reviews it, which takes a few days. Note the asset's number from
 its URL (`/asset-library/asset/<id>`).

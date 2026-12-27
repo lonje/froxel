@@ -20,7 +20,7 @@ import urllib.error
 import urllib.request
 
 API = "https://godotengine.org/asset-library/api"
-RELEASES = "https://github.com/theromis/Froxel/releases/download"
+RELEASES = "https://github.com/lonje/froxel/releases/download"
 
 
 def call(path, body):

@@ -11,7 +11,7 @@ set -euo pipefail
 
 here=$(cd "$(dirname "$0")" && pwd)
 repo_root=$(cd "$here/../.." && pwd)
-url=${REPOSITORY_URL:-https://github.com/theromis/Froxel.git}
+url=${REPOSITORY_URL:-https://github.com/lonje/froxel.git}
 tools_commit=${FLATPAK_BUILDER_TOOLS_COMMIT:-9d86d336a39b9af38b86f114b6ce5820fe260f91}
 generator_url="https://raw.githubusercontent.com/flatpak/flatpak-builder-tools/$tools_commit/cargo/flatpak-cargo-generator.py"
 

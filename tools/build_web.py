@@ -235,7 +235,7 @@ def licenses(version, packages, own):
             fail(f"{name} is under {license_name} and has no licence file")
     rule = "-" * 72
     out = [f"Froxel {version} for the browser, and the software in it.", ""]
-    out += ["Its source: https://github.com/theromis/Froxel", "", "It contains:", ""]
+    out += ["Its source: https://github.com/lonje/froxel", "", "It contains:", ""]
     out += [*lines, "", "The licences follow, each text once under the names it covers."]
     for names, text in texts_of.values():
         out += ["", rule, *dict.fromkeys(names), rule, "", text]

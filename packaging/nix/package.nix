@@ -1,4 +1,4 @@
-# Froxel for Nix: `nix run github:theromis/Froxel`, or `nix build` in a checkout
+# Froxel for Nix: `nix run github:lonje/froxel`, or `nix build` in a checkout
 # (flake.nix). For nixpkgs (pkgs/by-name/fr/froxel/package.nix), `src` becomes
 # fetchFromGitHub at the release tag and `cargoLock` becomes `cargoHash`
 # (docs/releasing.md, "Nix").
@@ -73,8 +73,8 @@ rustPlatform.buildRustPackage {
 
   meta = {
     description = "Voxel editor with a path tracer and an MCP server";
-    homepage = "https://github.com/theromis/Froxel";
-    changelog = "https://github.com/theromis/Froxel/blob/main/CHANGELOG.md";
+    homepage = "https://github.com/lonje/froxel";
+    changelog = "https://github.com/lonje/froxel/blob/main/CHANGELOG.md";
     license = lib.licenses.mit;
     mainProgram = "froxel";
     platforms = lib.platforms.linux ++ lib.platforms.darwin;

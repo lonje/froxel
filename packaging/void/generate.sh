@@ -10,7 +10,7 @@ set -euo pipefail
 
 version=${1:?version}
 out=${2:?void-packages dir}
-repo=${REPOSITORY:-theromis/Froxel}
+repo=${REPOSITORY:-lonje/froxel}
 url="https://github.com/$repo"
 maintainer=${MAINTAINER:-"MAINTAINER <MAINTAINER_EMAIL>"}
 

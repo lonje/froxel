@@ -1,22 +1,22 @@
 {
     "version": "0.9.0",
     "description": "Voxel editor with a path tracer, rigging, glTF export, and an MCP server for agents.",
-    "homepage": "https://github.com/theromis/Froxel",
+    "homepage": "https://github.com/lonje/froxel",
     "license": "MIT",
     "notes": "Windows builds are not code-signed yet; SmartScreen may ask on the first launch.",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/theromis/Froxel/releases/download/v0.9.0/froxel-0.9.0-windows-x64.zip",
+            "url": "https://github.com/lonje/froxel/releases/download/v0.9.0/froxel-0.9.0-windows-x64.zip",
             "hash": "821c6b04318b4290a2259b55918b21bf9b395c730623fe5ca4430eaed9dee0a3",
             "extract_dir": "froxel-0.9.0-windows-x64"
         },
         "32bit": {
-            "url": "https://github.com/theromis/Froxel/releases/download/v0.9.0/froxel-0.9.0-windows-x86.zip",
+            "url": "https://github.com/lonje/froxel/releases/download/v0.9.0/froxel-0.9.0-windows-x86.zip",
             "hash": "bc846f7fa7ac2251d2c3e144dd75aab719431e5806a7b90181e5907e94f34bcb",
             "extract_dir": "froxel-0.9.0-windows-x86"
         },
         "arm64": {
-            "url": "https://github.com/theromis/Froxel/releases/download/v0.9.0/froxel-0.9.0-windows-arm64.zip",
+            "url": "https://github.com/lonje/froxel/releases/download/v0.9.0/froxel-0.9.0-windows-arm64.zip",
             "hash": "07942606f574a192c8be93e5eaf8eb15e5df0d509b6b8801e80b502c3a250b2e",
             "extract_dir": "froxel-0.9.0-windows-arm64"
         }
@@ -29,20 +29,20 @@
         ]
     ],
     "checkver": {
-        "github": "https://github.com/theromis/Froxel"
+        "github": "https://github.com/lonje/froxel"
     },
     "autoupdate": {
         "architecture": {
             "64bit": {
-                "url": "https://github.com/theromis/Froxel/releases/download/v$version/froxel-$version-windows-x64.zip",
+                "url": "https://github.com/lonje/froxel/releases/download/v$version/froxel-$version-windows-x64.zip",
                 "extract_dir": "froxel-$version-windows-x64"
             },
             "32bit": {
-                "url": "https://github.com/theromis/Froxel/releases/download/v$version/froxel-$version-windows-x86.zip",
+                "url": "https://github.com/lonje/froxel/releases/download/v$version/froxel-$version-windows-x86.zip",
                 "extract_dir": "froxel-$version-windows-x86"
             },
             "arm64": {
-                "url": "https://github.com/theromis/Froxel/releases/download/v$version/froxel-$version-windows-arm64.zip",
+                "url": "https://github.com/lonje/froxel/releases/download/v$version/froxel-$version-windows-arm64.zip",
                 "extract_dir": "froxel-$version-windows-arm64"
             }
         },

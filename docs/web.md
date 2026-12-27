@@ -4,7 +4,11 @@ The browser version is the same editor, compiled to WebAssembly. It runs on
 the device: the page loads its own files and nothing else, and no model
 leaves the browser (see [PRIVACY.md](../PRIVACY.md)).
 
-Open it at <https://theromis.github.io/Froxel/app/>.
+If you saved models at the [previous address](https://theromis.github.io/Froxel/app/),
+open them there under **File > Your files**, download them and open the files
+at the new address. Each site has its own browser storage.
+
+Open it at <https://lonje.github.io/froxel/app/>.
 
 - [What works](#what-works)
 - [Files](#files)
@@ -127,7 +131,7 @@ the script does that itself.
 
 ## Put it on a site
 
-The public page is <https://theromis.github.io/Froxel/app/>, in the same GitHub Pages site as
+The public page is <https://lonje.github.io/froxel/app/>, in the same GitHub Pages site as
 the apt repository. [releasing.md](releasing.md#browser-version) says how it
 gets there. That address stays: the files people saved belong to it.
 

@@ -9,7 +9,7 @@ tagline = "Import a live Froxel voxel model and bake it into the scene"
 maintainer = "Roman Vasilyev"
 type = "add-on"
 
-website = "https://github.com/theromis/Froxel/blob/main/docs/bridges.md#blender"
+website = "https://github.com/lonje/froxel/blob/main/docs/bridges.md#blender"
 
 tags = ["Import-Export", "Modeling", "Object"]
 

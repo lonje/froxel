@@ -7,8 +7,8 @@ check all open issues and pull requests on GitHub, including drafts, across
 all branches and milestones. Run both commands and check their exit status.
 
 ```sh
-gh api --paginate 'repos/theromis/Froxel/issues?state=open&per_page=100' --jq '.[] | select(has("pull_request") | not) | [.number, .title, .html_url] | @tsv'
-gh api --paginate 'repos/theromis/Froxel/pulls?state=open&per_page=100' --jq '.[] | [.number, .title, .html_url] | @tsv'
+gh api --paginate 'repos/lonje/froxel/issues?state=open&per_page=100' --jq '.[] | select(has("pull_request") | not) | [.number, .title, .html_url] | @tsv'
+gh api --paginate 'repos/lonje/froxel/pulls?state=open&per_page=100' --jq '.[] | [.number, .title, .html_url] | @tsv'
 ```
 
 Review each item, including comments, review threads and failing checks.
@@ -1018,8 +1018,10 @@ the failed Chocolatey job of its run; 0.3.5 was skipped.
 
 ## Registries
 
-Publishing the draft release starts `.github/workflows/mcp-registry.yml`: it
-pushes the `ghcr.io/theromis/froxel-mcp` image and publishes `server.json` to
+Before publication, check that the release commit has the Lonje server name
+in both server.json and the Dockerfile. Tags from before the transfer cannot
+publish to the new namespace. Publishing the draft release starts `.github/workflows/mcp-registry.yml`: it
+pushes the `ghcr.io/lonje/froxel-mcp` image and publishes `server.json` to
 the official MCP Registry with GitHub OIDC; pre-releases are skipped. The
 Claude Code plugin is read from `main`, so it needs nothing beyond the version
 bump. Then, by hand:
@@ -1040,7 +1042,7 @@ The `web` job of `release.yml` runs `tools/build_web.py` and puts
 changes what is in it. After a change of wasm-bindgen in `Cargo.lock`, add
 the new version's digests to `tools/build_web.py`.
 
-The public page is <https://theromis.github.io/Froxel/app/>. It is a folder in the
+The public page is <https://lonje.github.io/froxel/app/>. It is a folder in the
 GitHub Pages site of the apt repository, which each publish replaces as a
 whole, so the `apt` job of `linux-repos.yml` puts it there: the release's
 `web.zip`, or the page that a run of `web.yml` on `main` built. The job stops
@@ -1066,15 +1068,15 @@ Prereleases go only to the Snap Store's `beta` channel.
 
 | Channel | Users run | Secrets and variables | Files |
 |---|---|---|---|
-| apt on GitHub Pages | the commands on `https://theromis.github.io/Froxel/` | `APT_GPG_PRIVATE_KEY`, optional `APT_GPG_PASSPHRASE` | `packaging/linux/apt` |
+| apt on GitHub Pages | the commands on `https://lonje.github.io/froxel/` | `APT_GPG_PRIVATE_KEY`, optional `APT_GPG_PASSPHRASE` | `packaging/linux/apt` |
 | COPR | `sudo dnf copr enable theromis/froxel && sudo dnf install froxel` | `COPR_CONFIG`; variable `COPR_PROJECT` (default `theromis/froxel`) | `packaging/linux/copr` |
 | openSUSE Build Service | `zypper addrepo` of the project's repository | `OBS_TOKEN`, `OBS_USER`; variable `OBS_PROJECT` (default `home:<user>`) | `packaging/linux/copr` (the same spec), `packaging/linux/obs/_service` |
 | AUR | `yay -S froxel-bin` | `AUR_SSH_KEY`; variable `PACKAGE_MAINTAINER` | `packaging/linux/aur` |
 | Snap Store | `sudo snap install froxel` | `SNAPCRAFT_STORE_CREDENTIALS` | `packaging/snap` |
 | Flathub | `flatpak install flathub com.lonje.Froxel` | `FLATHUB_TOKEN` | `packaging/flatpak` |
-| Homebrew tap | `brew install --cask theromis/froxel/froxel` (macOS), `brew install theromis/froxel/froxel` (Linux) | `HOMEBREW_TAP_DEPLOY_KEY`; variable `HOMEBREW_TAP` (default `<owner>/homebrew-froxel`) | `packaging/homebrew` |
+| Homebrew tap | `brew install --cask theromis/froxel/froxel` (macOS), `brew install theromis/froxel/froxel` (Linux) | `HOMEBREW_TAP_DEPLOY_KEY`; variable `HOMEBREW_TAP` (default `theromis/homebrew-froxel`) | `packaging/homebrew` |
 | Gentoo GURU, Void, FreeBSD ports, nixpkgs | by hand, from the `recipes-<version>` artifact | variables `PACKAGE_MAINTAINER` (`Name <email>`), `PACKAGE_MAINTAINER_NAME`, `PACKAGE_MAINTAINER_EMAIL` | `packaging/{gentoo,void,freebsd,nix}` |
-| Nix flake | `nix run github:theromis/Froxel` | none, it builds `main` or a tag | `flake.nix`, `flake.lock`, `packaging/nix` |
+| Nix flake | `nix run github:lonje/froxel` | none, it builds `main` or a tag | `flake.nix`, `flake.lock`, `packaging/nix` |
 
 Set up on 2026-11-20: the apt repository (key in `secrets/linux`), COPR
 `theromis/froxel` (Fedora 43–45 and rawhide, EPEL 8–10; the `COPR_CONFIG`
@@ -1181,12 +1183,11 @@ bridges, and `--filesystem=home` because MCP tools take file paths.
 
 ### Homebrew
 
-1. Create the public repository `<owner>/homebrew-froxel` (done:
-   `theromis/homebrew-froxel`).
+1. Keep using the existing public tap `theromis/homebrew-froxel`.
 2. Add a deploy key with write access to it and store the private key in
    `HOMEBREW_TAP_DEPLOY_KEY` (done; the key is in `secrets/macos`):
    `ssh-keygen -t ed25519 -f tap-key`, then
-   `gh repo deploy-key add tap-key.pub -R <owner>/homebrew-froxel --allow-write`
+   `gh repo deploy-key add tap-key.pub -R theromis/homebrew-froxel --allow-write`
    and `gh secret set HOMEBREW_TAP_DEPLOY_KEY < tap-key`.
 
 The cask installs the notarized dmg and links `froxel` onto the PATH; the

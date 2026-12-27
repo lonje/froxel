@@ -4,7 +4,7 @@
      spec's Source lines name. The package holds only this file. -->
 <services>
   <service name="download_url">
-    <param name="url">https://github.com/theromis/Froxel/releases/latest/download/froxel.spec</param>
+    <param name="url">https://github.com/lonje/froxel/releases/latest/download/froxel.spec</param>
   </service>
   <service name="download_files"/>
 </services>

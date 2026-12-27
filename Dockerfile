@@ -5,7 +5,7 @@
 #   docker run -i --rm froxel-mcp
 #
 # .github/workflows/mcp-registry.yml builds it for each published release as
-# ghcr.io/theromis/froxel-mcp:<version>, the package server.json lists.
+# ghcr.io/lonje/froxel-mcp:<version>, the package server.json lists.
 FROM debian:bookworm-slim
 
 ARG FROXEL_VERSION=0.10.0
@@ -21,7 +21,7 @@ RUN set -eu; \
     apt-get update; \
     apt-get install -y --no-install-recommends ca-certificates curl; \
     name="froxel-${FROXEL_VERSION}-linux-${arch}"; \
-    base="https://github.com/theromis/Froxel/releases/download/v${FROXEL_VERSION}"; \
+    base="https://github.com/lonje/froxel/releases/download/v${FROXEL_VERSION}"; \
     cd /tmp; \
     curl -fsSLO "${base}/${name}.tar.gz"; \
     curl -fsSLO "${base}/SHA256SUMS.txt"; \
@@ -34,6 +34,6 @@ RUN set -eu; \
     rm -rf /var/lib/apt/lists/*
 
 # The MCP Registry checks this label against the name in server.json.
-LABEL io.modelcontextprotocol.server.name="io.github.theromis/froxel"
+LABEL io.modelcontextprotocol.server.name="io.github.lonje/froxel"
 
 ENTRYPOINT ["froxel", "mcp"]

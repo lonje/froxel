@@ -26,18 +26,18 @@
     </ul>
   </description>
   <launchable type="desktop-id">froxel.desktop</launchable>
-  <icon type="remote" width="256" height="256">https://raw.githubusercontent.com/theromis/Froxel/main/packaging/icons/hicolor/256x256.png</icon>
-  <url type="homepage">https://github.com/theromis/Froxel</url>
-  <url type="bugtracker">https://github.com/theromis/Froxel/issues</url>
-  <url type="vcs-browser">https://github.com/theromis/Froxel</url>
+  <icon type="remote" width="256" height="256">https://raw.githubusercontent.com/lonje/froxel/main/packaging/icons/hicolor/256x256.png</icon>
+  <url type="homepage">https://github.com/lonje/froxel</url>
+  <url type="bugtracker">https://github.com/lonje/froxel/issues</url>
+  <url type="vcs-browser">https://github.com/lonje/froxel</url>
   <screenshots>
     <screenshot type="default">
       <caption>The editor with a model, the palette, and the Inspector</caption>
-      <image>https://raw.githubusercontent.com/theromis/Froxel/main/docs/images/editor.jpg</image>
+      <image>https://raw.githubusercontent.com/lonje/froxel/main/docs/images/editor.jpg</image>
     </screenshot>
     <screenshot>
       <caption>A scene in the path tracer</caption>
-      <image>https://raw.githubusercontent.com/theromis/Froxel/main/docs/images/hero.jpg</image>
+      <image>https://raw.githubusercontent.com/lonje/froxel/main/docs/images/hero.jpg</image>
     </screenshot>
   </screenshots>
   <categories>
@@ -64,46 +64,46 @@
   <content_rating type="oars-1.1"/>
   <releases>
     <release version="0.10.0" date="2026-12-26">
-      <url type="details">https://github.com/theromis/Froxel/releases/tag/v0.10.0</url>
+      <url type="details">https://github.com/lonje/froxel/releases/tag/v0.10.0</url>
     </release>
     <release version="0.9.0" date="2026-12-24">
-      <url type="details">https://github.com/theromis/Froxel/releases/tag/v0.9.0</url>
+      <url type="details">https://github.com/lonje/froxel/releases/tag/v0.9.0</url>
     </release>
     <release version="0.8.2" date="2026-12-22">
-      <url type="details">https://github.com/theromis/Froxel/releases/tag/v0.8.2</url>
+      <url type="details">https://github.com/lonje/froxel/releases/tag/v0.8.2</url>
     </release>
     <release version="0.8.1" date="2026-12-18">
-      <url type="details">https://github.com/theromis/Froxel/releases/tag/v0.8.1</url>
+      <url type="details">https://github.com/lonje/froxel/releases/tag/v0.8.1</url>
     </release>
     <release version="0.8.0" date="2026-12-17">
-      <url type="details">https://github.com/theromis/Froxel/releases/tag/v0.8.0</url>
+      <url type="details">https://github.com/lonje/froxel/releases/tag/v0.8.0</url>
     </release>
     <release version="0.7.0" date="2026-12-16">
-      <url type="details">https://github.com/theromis/Froxel/releases/tag/v0.7.0</url>
+      <url type="details">https://github.com/lonje/froxel/releases/tag/v0.7.0</url>
     </release>
     <release version="0.6.0" date="2026-12-14">
-      <url type="details">https://github.com/theromis/Froxel/releases/tag/v0.6.0</url>
+      <url type="details">https://github.com/lonje/froxel/releases/tag/v0.6.0</url>
     </release>
     <release version="0.5.0" date="2026-12-12">
-      <url type="details">https://github.com/theromis/Froxel/releases/tag/v0.5.0</url>
+      <url type="details">https://github.com/lonje/froxel/releases/tag/v0.5.0</url>
     </release>
     <release version="0.4.1" date="2026-12-09">
-      <url type="details">https://github.com/theromis/Froxel/releases/tag/v0.4.1</url>
+      <url type="details">https://github.com/lonje/froxel/releases/tag/v0.4.1</url>
     </release>
     <release version="0.4.0" date="2026-11-25">
-      <url type="details">https://github.com/theromis/Froxel/releases/tag/v0.4.0</url>
+      <url type="details">https://github.com/lonje/froxel/releases/tag/v0.4.0</url>
     </release>
     <release version="0.3.5" date="2026-11-21">
-      <url type="details">https://github.com/theromis/Froxel/releases/tag/v0.3.5</url>
+      <url type="details">https://github.com/lonje/froxel/releases/tag/v0.3.5</url>
     </release>
     <release version="0.3.4" date="2026-11-20">
-      <url type="details">https://github.com/theromis/Froxel/releases/tag/v0.3.4</url>
+      <url type="details">https://github.com/lonje/froxel/releases/tag/v0.3.4</url>
     </release>
     <release version="0.3.3" date="2026-11-12">
-      <url type="details">https://github.com/theromis/Froxel/releases/tag/v0.3.3</url>
+      <url type="details">https://github.com/lonje/froxel/releases/tag/v0.3.3</url>
     </release>
     <release version="0.3.2" date="2026-11-10">
-      <url type="details">https://github.com/theromis/Froxel/releases/tag/v0.3.2</url>
+      <url type="details">https://github.com/lonje/froxel/releases/tag/v0.3.2</url>
     </release>
   </releases>
 </component>

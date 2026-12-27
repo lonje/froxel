@@ -17,7 +17,7 @@ bin=${2:?binary}
 out=${3:-dist/release}
 : "${VERSION:?VERSION}"
 objdump=${OBJDUMP:-objdump}
-homepage=${HOMEPAGE:-https://github.com/theromis/Froxel}
+homepage=${HOMEPAGE:-https://github.com/lonje/froxel}
 
 case "$arch" in
 x86_64) deb_arch=amd64 ;;

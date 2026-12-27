@@ -18,9 +18,9 @@ description: |
   Files outside your home folder and removable media are not reachable from
   the snap.
 license: MIT
-website: https://github.com/theromis/Froxel
-source-code: https://github.com/theromis/Froxel
-issues: https://github.com/theromis/Froxel/issues
+website: https://github.com/lonje/froxel
+source-code: https://github.com/lonje/froxel
+issues: https://github.com/lonje/froxel/issues
 icon: snap/gui/froxel.png
 grade: stable
 confinement: strict

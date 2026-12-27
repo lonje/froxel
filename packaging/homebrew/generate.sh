@@ -12,7 +12,7 @@ set -euo pipefail
 version=${1:?version}
 sums=${2:?SHA256SUMS.txt}
 tap=${3:?tap dir}
-repo=${REPOSITORY:-theromis/Froxel}
+repo=${REPOSITORY:-lonje/froxel}
 url="https://github.com/$repo"
 
 sum() {
