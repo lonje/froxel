@@ -1072,6 +1072,15 @@ fn scene_sheet(ui: &mut Ui, session: &mut Session, mobile: &mut MobileUi, _max_h
         }
     });
     scrolling(ui, |ui| {
+        // New files must not move the next object command under a finger.
+        ui.scope(|ui| {
+            ui.spacing_mut().interact_size.y = TOUCH;
+            caption(
+                ui,
+                &format!("{} · {}", tr!("Object"), session.active().name),
+            );
+            crate::panels::object_transfer(ui, session);
+        });
         mobile.folders.start();
         let folder = match session.asks_in_window {
             true => Some(documents()),
@@ -1090,7 +1099,6 @@ fn scene_sheet(ui: &mut Ui, session: &mut Session, mobile: &mut MobileUi, _max_h
             }
         }
         caption(ui, tr!("Objects"));
-        crate::panels::object_transfer(ui, session);
         for index in 0..session.objects.len() {
             object_row(ui, session, index);
         }
