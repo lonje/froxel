@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.10.3 – 2026-12-28
+
 ### Fixed
 
 - The eyedropper now picks the correct palette index on moved objects and

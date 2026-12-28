@@ -1,0 +1,1 @@
+Open the palette to pick a colour from a voxel or select all voxels with the active palette index in the current object. The eyedropper now handles quick taps and moved objects.
