@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+### Fixed
+
+- The eyedropper now picks the correct palette index on moved objects and
+  recognises quick taps that end within a single frame (#13).
+
+### Added
+
+- Open the phone palette to pick a colour from the model or select every
+  voxel with the active palette index in the current object.
+
 ## 0.10.2 – 2026-12-28
 
 ### Fixed

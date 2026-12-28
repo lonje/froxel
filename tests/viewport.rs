@@ -775,3 +775,29 @@ fn the_switches_over_the_view_fit_their_words() {
         }
     });
 }
+
+#[test]
+fn a_touch_that_ends_in_one_frame_samples_without_painting() {
+    let mut session = Session::new();
+    session.objects[0].cells = [((3, -2, 5), 77)].into_iter().collect();
+    session.target = Vec3::new(3.5, -1.5, 5.5);
+    session.sample_armed = true;
+    let (ctx, mut cache) = (egui::Context::default(), ViewCache::new());
+    view_frame(&ctx, &mut session, &mut cache, vec![], |_| {});
+    let button = |pressed| egui::Event::PointerButton {
+        pos: egui::pos2(400., 300.),
+        button: egui::PointerButton::Primary,
+        pressed,
+        modifiers: Default::default(),
+    };
+    view_frame(
+        &ctx,
+        &mut session,
+        &mut cache,
+        vec![button(true), button(false), egui::Event::PointerGone],
+        |_| {},
+    );
+    assert_eq!(session.active_slot, 77);
+    assert!(!session.sample_armed);
+    assert_eq!(session.objects[0].cells.len(), 1);
+}

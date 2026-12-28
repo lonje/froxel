@@ -199,6 +199,18 @@ impl MobileUi {
             self.sheet = tool_tap(self.sheet);
             return true;
         }
+        if id == "mobile.sample" {
+            session.sample_armed = true;
+            self.sheet = Sheet::None;
+            session.status = tr_mark!("Tap a voxel to pick its color.").into();
+            return true;
+        }
+        if id == "mobile.select_color" {
+            session.select_palette_slot(session.active_slot, false);
+            session.select_voxels_by_color(session.active_slot);
+            self.sheet = Sheet::None;
+            return true;
+        }
         if id == "mobile.color" {
             self.sheet = if self.sheet == Sheet::Color {
                 Sheet::None
@@ -242,7 +254,7 @@ impl MobileUi {
         if let Some(slot) = id.strip_prefix("mobile.palette.") {
             if let Ok(slot) = slot.parse::<u8>() {
                 if slot != 0 {
-                    session.active_slot = slot;
+                    session.select_palette_slot(slot, false);
                     remember_slot(&mut self.recent, slot);
                     self.sheet = Sheet::None;
                 }
@@ -844,10 +856,8 @@ fn color_button(ui: &mut Ui, width: f32, session: &mut Session, mobile: &mut Mob
         UiAction::Palette(session.active_slot),
     );
     if response.long_touched() && !mobile.sample_held {
-        session.sample_armed = true;
+        mobile.activate("mobile.sample", session);
         mobile.sample_held = true;
-        mobile.sheet = Sheet::None;
-        session.status = tr_mark!("Tap a voxel to pick its color.").into();
     }
     if response.clicked() && !mobile.sample_held {
         if session.sample_armed {
@@ -984,13 +994,23 @@ fn caption(ui: &mut Ui, text: &str) {
 }
 
 fn color_sheet(ui: &mut Ui, session: &mut Session, mobile: &mut MobileUi, _max_h: f32) {
-    if mobile.recent.is_empty() && session.active_slot != 0 {
-        remember_slot(&mut mobile.recent, session.active_slot);
-    }
-    // The desktop's active colour: its picker and hex field.
-    crate::panels::active_color(ui, session);
-    let cell = palette_cell(ui.available_width());
-    if !mobile.recent.is_empty() {
+    remember_slot(&mut mobile.recent, session.active_slot);
+    scrolling(ui, |ui| {
+        crate::panels::active_color(ui, session);
+        for (id, label) in [
+            ("mobile.sample", tr_mark!("Tap a voxel to pick its color.")),
+            ("mobile.select_color", tr_mark!("Select voxels by color")),
+        ] {
+            let response = ui.add_sized(
+                [ui.available_width(), TOUCH],
+                touch(crate::i18n::tr(label), false).wrap(),
+            );
+            session.note_ui(id, label, response.rect, UiAction::None);
+            if response.clicked() {
+                mobile.activate(id, session);
+            }
+        }
+        let cell = palette_cell(ui.available_width());
         caption(ui, tr!("Recent"));
         ui.horizontal(|ui| {
             ui.spacing_mut().item_spacing = Vec2::splat(6.0);
@@ -998,11 +1018,8 @@ fn color_sheet(ui: &mut Ui, session: &mut Session, mobile: &mut MobileUi, _max_h
                 swatch(ui, session, mobile, slot, cell);
             }
         });
-    }
-    caption(ui, tr!("Palette"));
-    scrolling(ui, |ui| {
+        caption(ui, tr!("Palette"));
         ui.spacing_mut().item_spacing = Vec2::splat(6.0);
-        let cell = palette_cell(ui.available_width());
         egui::Grid::new("mobile_palette")
             .spacing(Vec2::splat(6.0))
             .show(ui, |ui| {
@@ -1037,7 +1054,7 @@ fn swatch(ui: &mut Ui, session: &mut Session, mobile: &mut MobileUi, slot: u8, c
         UiAction::Palette(slot),
     );
     if response.clicked() {
-        session.active_slot = slot;
+        session.select_palette_slot(slot, false);
         remember_slot(&mut mobile.recent, slot);
         mobile.sheet = Sheet::None;
     }
@@ -1483,6 +1500,26 @@ mod tests {
         assert!(same == Tool::Brush && same_sheet == Sheet::Options);
         let (other, other_sheet) = pick_tool(Tool::Brush, Tool::Box);
         assert!(other == Tool::Box && other_sheet == Sheet::None);
+    }
+
+    #[test]
+    fn phone_palette_selects_only_the_active_index() {
+        let mut ui = MobileUi::default();
+        let mut session = Session::new();
+        session.objects[0].cells = [((0, 0, 0), 4), ((1, 0, 0), 5), ((2, 0, 0), 4)]
+            .into_iter()
+            .collect();
+        session.palette[5] = session.palette[4];
+        session.select_palette_slot(5, false);
+        assert!(ui.activate("mobile.palette.4", &mut session));
+        assert!(ui.activate("mobile.color", &mut session));
+        assert!(ui.activate("mobile.select_color", &mut session));
+        assert_eq!(session.picked, [(0, 0, 0), (2, 0, 0)].into_iter().collect());
+        assert_eq!(ui.sheet, Sheet::None);
+        assert!(ui.activate("mobile.color", &mut session));
+        assert!(ui.activate("mobile.sample", &mut session));
+        assert!(session.sample_armed);
+        assert_eq!(ui.sheet, Sheet::None);
     }
 
     #[test]

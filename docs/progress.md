@@ -1,11 +1,16 @@
 # Progress and hand-off
 
-State of the work as of 2026-12-27, for a contributor who
+State of the work as of 2026-12-28, for a contributor who
 picks it up. Read [CLAUDE.md](../CLAUDE.md) first: its layout, test, parity,
 formatting, release and Git rules apply to every agent. Update this file
 when the state below changes.
 
 ## Where things stand
+
+- Palette sampling (#13) reuses the world-space hit. Test a translated
+  object and a touch that ends within one frame. On a phone, open the
+  swatch to sample or select all matching voxels in the active object.
+  The reported Christmas file has RGBA and no MATL or MATT chunks.
 
 - Large sparse scenes (#12) use the CPU tracer. Its preview now defaults
   to 768 pixels on the longer side. The Render panel and touch light sheet

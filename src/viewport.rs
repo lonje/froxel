@@ -176,15 +176,22 @@ pub fn show(
                 .is_some_and(|layer| layer.order != egui::Order::Background)
         });
     let blocked = covered || pointed.is_some_and(|p| block.iter().any(|area| area.contains(p)));
+    // A short tap may end with PointerGone in the same frame as the press.
+    // Use the retained position for sampling, including the HUD exclusion.
+    let position = if session.sample_armed && pointer.button_pressed(egui::PointerButton::Primary) {
+        pointed
+    } else {
+        pointer.hover_pos()
+    };
     let on_hud = blocked
         || (hud
-            && pointer.hover_pos().is_some_and(|p| {
+            && position.is_some_and(|p| {
                 left.contains(p)
                     || right.contains(p)
                     || motion_chip.contains(p)
                     || bevel_chip.contains(p)
             }));
-    let hover = pointer.hover_pos().filter(|p| rect.contains(*p) && !on_hud);
+    let hover = position.filter(|p| rect.contains(*p) && !on_hud);
     let space = ctx.input(|i| i.key_down(egui::Key::Space));
     let scroll = if hover.is_some() {
         ctx.input(|i| i.smooth_scroll_delta.y)

@@ -11,6 +11,22 @@ variants and large, regular geometry. Hand sculpting suits one specific
 shape that has to match a reference: a creature, a character, a hero prop.
 It is how agents should model living things through MCP.
 
+## Find a voxel's palette index
+
+In Model mode on a phone, open the colour swatch, choose **Tap a voxel to
+pick its color**, then tap the voxel. You can also long-press the swatch
+or Alt-click a voxel on desktop. Open the palette again to see the active
+index. **Select voxels by color** selects all voxels with that index in
+the active object, including disconnected pieces. On desktop, right-click
+the palette entry for the same command.
+
+For lights, open **Render → Material** and choose **Emissive** for the
+sampled index. Every voxel sharing that index across the scene uses the
+material, even without a selection. If other parts share it, give the lights
+a separate slot first. A VOX file can contain palette colours without any
+material settings. Froxel reads supported material properties from MATL
+chunks and uses diffuse materials when they are absent.
+
 ## Reuse an object
 
 Select an object in Objects, then use the … menu on desktop or the

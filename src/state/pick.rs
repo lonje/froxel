@@ -285,13 +285,10 @@ impl Session {
         ))
     }
 
-    /// Copy the palette index of the voxel under `ray` into the active slot.
-    /// A miss leaves the slot alone. Nothing is checkpointed.
-    pub(super) fn sample_color(&mut self, ray: Option<(Vec3, Vec3)>) -> bool {
-        let Some((origin, dir)) = ray else {
-            return false;
-        };
-        let Some((index, hit)) = self.pick_object(origin, dir) else {
+    /// Reuse the world-space pick. Casting the active object's local ray
+    /// into the scene again would apply its inverse transform twice.
+    pub(super) fn sample_color(&mut self, aimed: Option<(usize, Hit)>) -> bool {
+        let Some((index, hit)) = aimed else {
             return false;
         };
         let Some(&slot) = self.objects[index].cells.get(&hit.cell) else {

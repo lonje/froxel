@@ -46,7 +46,7 @@ impl Session {
             // The phone has no Alt key: a long-press on the color swatch arms
             // the same sample for the next tap.
             if alt || self.sample_armed {
-                if self.sample_color(ray) {
+                if self.sample_color(aimed) {
                     self.sample_armed = false;
                 }
                 self.grab = Grab::None;

@@ -341,6 +341,9 @@ fn alt_click_copies_the_voxel_color_and_does_not_paint() {
     assert_eq!(session.active().cells.len(), 1);
     assert!(!session.sample_armed);
 
+    // The touch picker receives a world ray even for translated VOX models.
+    session.active_mut().translation = (12, 0, 0);
+    let ray = (ray.0 + Vec3::X * 12.0, ray.1);
     session.active_slot = 36;
     session.sample_armed = true;
     session.pointer(
