@@ -13,6 +13,7 @@ use crate::state::{
 };
 
 pub struct ViewCache {
+    cpu_frame: Option<(u64, u32, bool, egui::TextureHandle)>,
     gpu: Option<SharedGpu>,
     texture: Option<egui::TextureId>,
     anchor: Option<egui::Pos2>,
@@ -38,6 +39,7 @@ pub struct ViewCache {
 impl ViewCache {
     pub fn new() -> Self {
         Self {
+            cpu_frame: None,
             gpu: None,
             texture: None,
             anchor: None,
@@ -262,7 +264,7 @@ pub fn show(
     } else if preparing || !paint_gpu(ctx, render_state, session, cache, rect, &painter) {
         session.trace_on_gpu = preparing;
         advance_trace(ctx, session, rect);
-        if !paint_cpu_frame(ctx, session, rect, &painter) {
+        if !paint_cpu_frame(ctx, session, cache, rect, &painter) {
             paint_mesh(ctx, render_state, session, cache, rect, &painter);
         }
         if let Some(image) = session.render_preview.as_ref().filter(|_| !preparing) {
@@ -270,7 +272,7 @@ pub fn show(
                 rect.left_bottom() + egui::vec2(12.0, -18.0),
                 egui::Align2::LEFT_BOTTOM,
                 format!(
-                    "{} / {}   {}×{}",
+                    "CPU   {} / {}   {}×{}",
                     image.samples,
                     session.max_samples.max(1),
                     image.width,
@@ -512,6 +514,7 @@ fn paint_mesh(
 fn paint_cpu_frame(
     ctx: &egui::Context,
     session: &Session,
+    cache: &mut ViewCache,
     rect: egui::Rect,
     painter: &egui::Painter,
 ) -> bool {
@@ -519,10 +522,17 @@ fn paint_cpu_frame(
     let Some(image) = image.filter(|image| image.samples > 0) else {
         return false;
     };
-    let rgba = crate::trace::pixels(image, session);
-    let size = [image.width as usize, image.height as usize];
-    let color = egui::ColorImage::from_rgba_unmultiplied(size, &rgba);
-    let handle = ctx.load_texture("froxel-trace", color, egui::TextureOptions::LINEAR);
+    // Denoise and upload once per completed sample, not for each band.
+    if cache.cpu_frame.as_ref().is_none_or(|(key, n, aces, _)| {
+        (*key, *n, *aces) != (session.render_key, image.samples, session.aces)
+    }) {
+        let rgba = crate::trace::pixels(image, session);
+        let size = [image.width as usize, image.height as usize];
+        let color = egui::ColorImage::from_rgba_unmultiplied(size, &rgba);
+        let handle = ctx.load_texture("froxel-trace", color, egui::TextureOptions::LINEAR);
+        cache.cpu_frame = Some((session.render_key, image.samples, session.aces, handle));
+    }
+    let handle = &cache.cpu_frame.as_ref().unwrap().3;
     painter.image(
         handle.id(),
         rect,
@@ -544,7 +554,7 @@ fn paint_gpu(
         return false;
     };
     let viewport = pixel_size(rect, ctx.pixels_per_point()).unwrap_or([1, 1]);
-    let size = preview_pixels(viewport, Some(&rs.device.limits()));
+    let size = gpu_preview_pixels(viewport, &rs.device.limits());
     let Some(tracer) = cache.trace.ready() else {
         return false;
     };
@@ -609,8 +619,11 @@ fn paint_gpu(
         }
         _ => {
             // The CPU's frame of this view stays until the GPU has one.
-            let key = crate::trace::frame_key(session, preview_pixels(viewport, None));
-            if session.render_key != key || !paint_cpu_frame(ctx, session, rect, painter) {
+            let key = crate::trace::frame_key(
+                session,
+                crate::trace::view_size(viewport, session.cpu_preview_side),
+            );
+            if session.render_key != key || !paint_cpu_frame(ctx, session, cache, rect, painter) {
                 paint_mesh(ctx, render_state, session, cache, rect, painter);
             }
         }
@@ -647,10 +660,7 @@ fn report_save(
 /// size as in the edit view. A fixed 960×800 stretched into the panel is not.
 /// With `limits` it is the GPU's: as many pixels as those allow, up to 1280
 /// on the long side.
-fn preview_pixels(viewport: [u32; 2], limits: Option<&crate::wgpu::Limits>) -> [u32; 2] {
-    let Some(limits) = limits else {
-        return crate::trace::view_size(viewport, 192);
-    };
+fn gpu_preview_pixels(viewport: [u32; 2], limits: &crate::wgpu::Limits) -> [u32; 2] {
     (4..=20)
         .rev()
         .map(|step| crate::trace::view_size(viewport, step * 64))
@@ -660,7 +670,7 @@ fn preview_pixels(viewport: [u32; 2], limits: Option<&crate::wgpu::Limits>) -> [
 
 fn advance_trace(ctx: &egui::Context, session: &mut Session, rect: egui::Rect) {
     let viewport = pixel_size(rect, ctx.pixels_per_point()).unwrap_or([1, 1]);
-    let size = preview_pixels(viewport, None);
+    let size = crate::trace::view_size(viewport, session.cpu_preview_side);
     let key = crate::trace::frame_key(session, size);
     let size_mismatch = session
         .render_preview
@@ -678,7 +688,14 @@ fn advance_trace(ctx: &egui::Context, session: &mut Session, rect: egui::Rect) {
     let cap = session.render_sample_cap();
     let mut image = session.render_preview.take().expect("preview");
     if image.samples < cap {
-        crate::trace::trace_rows(&mut image, session, 6);
+        // Keep input responsive even on a wide software frame.
+        let rows = (1152 / size[0].max(1)).clamp(1, 6);
+        let start = crate::clock::Instant::now();
+        while !crate::trace::trace_rows(&mut image, session, rows) {
+            if start.elapsed().as_millis() >= 8 {
+                break;
+            }
+        }
         ctx.request_repaint();
     }
     let samples = image.samples;

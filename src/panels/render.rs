@@ -524,6 +524,7 @@ fn bake_light(ui: &mut Ui, session: &mut Session) {
 }
 
 pub(super) fn render(ui: &mut Ui, session: &mut Session) {
+    cpu_resolution(ui, session);
     section(ui, tr!("Render"));
     prop_check(ui, "render", "stochasticGi", &mut session.stochastic_gi);
     ui.horizontal_wrapped(|ui| {
@@ -804,6 +805,7 @@ pub(super) fn material(ui: &mut Ui, session: &mut Session) {
 
 /// The phone's Sun sheet (`mobile.rs`).
 pub(crate) fn phone_light(ui: &mut Ui, session: &mut Session) {
+    cpu_resolution(ui, session);
     op_slider_as(ui, session, tr!("Sun"), SliderTarget::SunIntensity);
     op_slider(ui, session, SliderTarget::SunAzimuth);
     op_slider(ui, session, SliderTarget::SunElevation);
@@ -1160,6 +1162,15 @@ pub(super) fn axis_buttons(ui: &mut Ui, _which: &str, mut act: impl FnMut(Axis))
         }
         if ui.button("Z").clicked() {
             act(Axis::Z);
+        }
+    });
+}
+
+fn cpu_resolution(ui: &mut Ui, session: &mut Session) {
+    ui.horizontal_wrapped(|ui| {
+        ui.label(format!("CPU · {} (px)", tr!("Preview")));
+        for side in [192, 384, 768, 1024] {
+            ui.selectable_value(&mut session.cpu_preview_side, side, side.to_string());
         }
     });
 }

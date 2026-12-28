@@ -1090,6 +1090,7 @@ fn scene_sheet(ui: &mut Ui, session: &mut Session, mobile: &mut MobileUi, _max_h
             }
         }
         caption(ui, tr!("Objects"));
+        crate::panels::object_transfer(ui, session);
         for index in 0..session.objects.len() {
             object_row(ui, session, index);
         }

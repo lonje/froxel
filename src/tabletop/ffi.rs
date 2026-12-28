@@ -1467,6 +1467,75 @@ pub unsafe extern "C" fn froxel_tt_export_usdz_in(
     })
 }
 
+/// Select the next object (0), copy (1), or paste static voxels (2).
+///
+/// # Safety
+/// The handle must be live and exclusively borrowed. The output buffer
+/// must be writable for capacity bytes, as for froxel_tt_outcome_text.
+#[no_mangle]
+pub unsafe extern "C" fn froxel_tt_object(
+    ptr: *mut Handle,
+    action: i32,
+    out: *mut c_char,
+    capacity: usize,
+) -> i32 {
+    call(ptr, |h| {
+        h.table.cancel_all();
+        let s = &mut h.table.session;
+        match action {
+            0 => s.select_object((s.selected + 1) % s.objects.len()),
+            1 => {
+                s.object_clipboard = None;
+                s.copy_object();
+                if s.object_clipboard.is_none() {
+                    return Err((FX_ERR_STATE, s.status.clone()));
+                }
+            }
+            2 => {
+                let count = s.objects.len();
+                if s.object_clipboard.is_none() {
+                    return Err((FX_ERR_STATE, "Copy an object first".into()));
+                }
+                s.paste_object();
+                if count == s.objects.len() {
+                    return Err((FX_ERR_STATE, s.status.clone()));
+                }
+                h.table.touch_recovery();
+            }
+            _ => return Err((FX_ERR_ARG, "Unknown object action".into())),
+        }
+        Ok(copy_text(&h.table.session.active().name, out, capacity))
+    })
+}
+
+/// Save just the selected object without changing the document.
+///
+/// # Safety
+/// Same handle, directory and buffer requirements as froxel_tt_export_glb_in.
+#[no_mangle]
+pub unsafe extern "C" fn froxel_tt_save_object_in(
+    ptr: *mut Handle,
+    dir: *const c_char,
+    out: *mut c_char,
+    capacity: usize,
+) -> i32 {
+    call(ptr, |h| {
+        let dir = path_arg(dir)?;
+        h.table.cancel_all();
+        let path = h
+            .table
+            .free_path_in(&dir, "vox")
+            .map_err(|e| (FX_ERR_IO, e))?;
+        let bytes = h
+            .table
+            .session
+            .object_bytes()
+            .map_err(|e| (FX_ERR_STATE, e))?;
+        crate::state::storage::snapshot(&path, &bytes).map_err(|e| (FX_ERR_IO, e.to_string()))?;
+        Ok(copy_text(&path.to_string_lossy(), out, capacity))
+    })
+}
+
 /// Export GLB under an unused name and return the path length.
 ///
 /// # Safety

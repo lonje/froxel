@@ -726,3 +726,23 @@ pub(crate) use render::phone_light;
 pub(crate) use script::param_row as script_param_row;
 pub(crate) use sprite_studio::SpriteStudio;
 pub(crate) use tools::{mode_button, options as tool_options, tool_button};
+
+pub(crate) fn object_transfer(ui: &mut egui::Ui, session: &mut crate::state::Session) {
+    ui.horizontal_wrapped(|ui| {
+        if ui.button(tr!("Copy")).clicked() {
+            session.copy_object();
+        }
+        if ui
+            .add_enabled(
+                session.object_clipboard.is_some(),
+                egui::Button::new(tr!("Paste")),
+            )
+            .clicked()
+        {
+            session.paste_object();
+        }
+        if ui.button(format!("{} .vox", tr!("Save"))).clicked() {
+            session.save_object();
+        }
+    });
+}

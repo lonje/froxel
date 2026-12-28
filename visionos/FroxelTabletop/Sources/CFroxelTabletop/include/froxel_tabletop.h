@@ -386,6 +386,9 @@ int32_t froxel_tt_save_in(FxTabletop *tabletop, const char *folder, char *out_pa
 int32_t froxel_tt_export_usdz(FxTabletop *tabletop, const char *path);
 int32_t froxel_tt_export_usdz_in(FxTabletop *tabletop, const char *folder, char *out_path,
                                  size_t capacity);
+/* Next object, copy, paste. Output is the active name. */
+int32_t froxel_tt_object(FxTabletop *tabletop, int32_t action, char *out, size_t capacity);
+int32_t froxel_tt_save_object_in(FxTabletop *tabletop, const char *folder, char *out, size_t capacity);
 int32_t froxel_tt_export_glb_in(FxTabletop *tabletop, const char *folder, char *out_path,
                                  size_t capacity);
 int32_t froxel_tt_start_recovery(FxTabletop *tabletop, const char *folder);

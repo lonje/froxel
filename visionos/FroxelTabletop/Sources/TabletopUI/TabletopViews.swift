@@ -341,6 +341,12 @@ struct ControlPanel: View {
                 .keyboardShortcut("o", modifiers: .command)
             Button(L("New")) { model.replace(.blank) }
                 .keyboardShortcut("n", modifiers: .command)
+            Menu(L("Object")) {
+                Button(L("Object") + " →") { model.objectAction(0) }
+                Button(L("Copy")) { model.objectAction(1) }
+                Button(L("Paste")) { model.objectAction(2) }
+                Button(L("Save") + " .vox") { model.saveObject() }
+            }
             Button(L("Export mesh…")) { model.exportGLB() }
             Button(L("Export USDZ")) { model.exportUSDZ() }
                 .disabled((model.state?.cellCount ?? 0) == 0)

@@ -680,6 +680,16 @@ public final class FroxelCore {
         try writeInto(folder) { froxel_tt_export_usdz_in(handle, $0, $1, $2) }
     }
 
+    public func objectAction(_ action: Int32) throws -> String {
+        var buffer = [CChar](repeating: 0, count: 1024)
+        _ = try check(froxel_tt_object(handle, action, &buffer, 1024))
+        return String(decoding: buffer.prefix { $0 != 0 }.map { UInt8(bitPattern: $0) }, as: UTF8.self)
+    }
+
+    public func saveObject(in folder: URL) throws -> URL {
+        try writeInto(folder) { froxel_tt_save_object_in(handle, $0, $1, $2) }
+    }
+
     /// Export GLB into `folder` under a free name; returns the file.
     @discardableResult
     public func exportGLB(in folder: URL) throws -> URL {

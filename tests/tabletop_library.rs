@@ -503,3 +503,30 @@ fn the_spatial_grove_preserves_its_links_when_reopened_on_desktop() {
         desktop.load_warnings
     );
 }
+
+#[test]
+fn object_actions_copy_paste_and_save_one_without_replacing() {
+    let dir = tempfile::tempdir().unwrap();
+    let folder = CString::new(dir.path().to_str().unwrap()).unwrap();
+    let mut buf = [0 as std::ffi::c_char; 512];
+    unsafe {
+        let h = froxel_tt_new(ABI_VERSION);
+        assert_eq!(froxel_tt_open_library(h, 0, 1), FX_OK);
+        for action in [0, 1, 2] {
+            assert!(froxel_tt_object(h, action, buf.as_mut_ptr(), buf.len()) >= 0);
+        }
+        for _ in 0..2 {
+            assert!(froxel_tt_save_object_in(h, folder.as_ptr(), buf.as_mut_ptr(), buf.len()) > 0);
+        }
+        froxel_tt_free(h);
+    }
+    let mut model = crate::state::Session::new();
+    let files: Vec<_> = std::fs::read_dir(dir.path()).unwrap().collect();
+    assert_eq!(files.len(), 2);
+    for file in files {
+        model
+            .import_bytes(&std::fs::read(file.unwrap().path()).unwrap())
+            .unwrap();
+        assert_eq!(model.objects.len(), 1);
+    }
+}

@@ -887,6 +887,87 @@ impl Session {
         self.status = tr_fmt!("Deleted {0}.", name);
     }
 
+    pub(crate) fn object_bytes(&self) -> Result<Vec<u8>, String> {
+        let mut object = self.active().clone();
+        if object.cells.is_empty() {
+            return Err(tr!("Empty").into());
+        }
+        object.file = None;
+        object.parent = None;
+        object.link = None;
+        object.hidden = false;
+        save_document(
+            &[object],
+            &self.palette,
+            &self.materials,
+            None,
+            (&self.skeleton, &self.clips),
+            None,
+            self.face_uv,
+        )
+    }
+
+    pub(crate) fn copy_object(&mut self) {
+        self.commit();
+        match self.object_bytes() {
+            Ok(bytes) => {
+                self.object_clipboard = Some((self.active().name.clone(), bytes));
+                self.status = tr_fmt!("Copied {0} voxels.", self.active().cells.len());
+            }
+            Err(e) => self.status = e,
+        }
+    }
+
+    pub(crate) fn paste_object(&mut self) {
+        let Some((name, bytes)) = self.object_clipboard.take() else {
+            return;
+        };
+        self.commit();
+        if let Err(e) = self.insert_voxels(&name, &bytes, None) {
+            self.status = e;
+        }
+        self.object_clipboard = Some((name, bytes));
+    }
+
+    pub(crate) fn save_object(&mut self) {
+        self.commit();
+        let bytes = match self.object_bytes() {
+            Ok(b) => b,
+            Err(e) => {
+                self.status = e;
+                return;
+            }
+        };
+        let stem: String = self
+            .active()
+            .name
+            .chars()
+            .filter(|c| c.is_alphanumeric() || matches!(c, '-' | '_'))
+            .take(50)
+            .collect();
+        let stem = if stem.is_empty() { "Object" } else { &stem };
+        let Some(mut path) =
+            dialog::pick_save(None, "MagicaVoxel", &["vox"], &format!("{stem}.vox"))
+        else {
+            return;
+        };
+        path = ensure_vox_extension(path);
+        for n in 2..=1000 {
+            if !cfg!(any(target_os = "ios", target_os = "android"))
+                || !crate::fs::exists(&path).unwrap_or(true)
+            {
+                break;
+            }
+            path.set_file_name(format!("{stem}-{n}.vox"));
+        }
+        self.status = match super::create_parent(&path)
+            .and_then(|_| super::storage::snapshot(&path, &bytes).map_err(|e| e.to_string()))
+        {
+            Ok(()) => tr_fmt!("Saved {0}.", shown(&path)),
+            Err(e) => e,
+        };
+    }
+
     pub fn save_as(&mut self) {
         if self.asks_in_window {
             self.file_request = Some(FileRequest::SaveAs);
@@ -1719,4 +1800,46 @@ fn replacement_requires_discard_or_successful_save() {
     assert!(!session.has_unsaved_changes());
     session.unstored = true;
     assert!(session.resolve_close(CloseAnswer::Save), "a new save");
+}
+
+#[test]
+fn object_transfer_round_trip_and_undo() {
+    let mut s = Session::new();
+    s.duplicate_object();
+    let count = s.active().cells.len();
+    let before = s.vox_bytes().unwrap();
+    s.copy_object();
+    assert_eq!(s.vox_bytes().unwrap(), before);
+    let mut one = Session::new();
+    one.import_bytes(&s.object_bytes().unwrap()).unwrap();
+    assert_eq!(one.objects.len(), 1);
+    assert_eq!(one.active().cells.len(), count);
+    let color = s.palette[*s.active().cells.values().next().unwrap() as usize];
+    s.new_document();
+    s.palette.fill([1, 2, 3, 255]);
+    s.paste_object();
+    assert!(s
+        .active()
+        .cells
+        .values()
+        .any(|&slot| s.palette[slot as usize] == color));
+    assert_eq!(s.objects.len(), 2, "{}", s.status);
+    assert_eq!(s.active().cells.len(), count);
+    s.undo();
+    assert_eq!(s.objects.len(), 1);
+    s.paste_object();
+    assert_eq!(s.objects.len(), 2);
+}
+
+#[test]
+fn cpu_preview_preserves_portrait_and_landscape_detail() {
+    let s = Session::new();
+    assert_eq!(
+        crate::trace::view_size([1010, 1920], s.cpu_preview_side),
+        [404, 768]
+    );
+    assert_eq!(
+        crate::trace::view_size([1920, 1010], s.cpu_preview_side),
+        [768, 404]
+    );
 }

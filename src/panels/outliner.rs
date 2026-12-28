@@ -197,6 +197,7 @@ fn object_list(ui: &mut Ui, session: &mut Session) {
                 );
             });
         });
+        ui.menu_button("…", |ui| super::object_transfer(ui, session));
     });
     let mut select = None;
     let mut frame = false;

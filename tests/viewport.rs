@@ -180,8 +180,11 @@ fn save_render_right_after_a_change_writes_the_new_picture() {
     let [first, again, blue] = ["first", "again", "blue"].map(|name| dir.path().join(name));
     session.save_render_to(first.clone());
     let mut save = |session: &mut Session, path: &std::path::Path| {
-        // 192 by 144 pixels, six rows a paint.
-        for _ in 0..30 {
+        // A slow CPU may only finish a band per paint.
+        for _ in 0..800 {
+            if session.render_save_path.is_none() {
+                break;
+            }
             paint(session);
         }
         assert!(session.render_save_path.is_none(), "{}", session.status);
@@ -425,6 +428,7 @@ fn saved_size(path: &std::path::Path) -> (u32, u32) {
 fn the_cpu_draws_until_the_gpu_is_ready_on_device() {
     let window = OnDevice::new();
     let (mut session, mut cache, build) = slow_tracer(&window);
+    session.cpu_preview_side = 192;
     let size = [320, 240];
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("view.png");
@@ -516,7 +520,7 @@ fn the_cpu_goes_on_when_the_gpu_fails_on_device() {
         }
     }
     assert!(!session.trace_on_gpu);
-    assert_eq!(saved_size(&path), (192, 144));
+    assert_eq!(saved_size(&path), (320, 240));
 }
 
 /// What a new size, scene, or setting replaces is destroyed at once: nothing
@@ -594,21 +598,24 @@ fn a_render_preview_is_as_large_as_the_gpu_allows() {
         max_storage_buffer_binding_size: 1 << 30,
         ..Default::default()
     };
-    assert_eq!(preview_pixels([2560, 1280], Some(&roomy)), [1280, 640]);
+    assert_eq!(gpu_preview_pixels([2560, 1280], &roomy), [1280, 640]);
     // 128 MiB in one binding, WebGPU's least, are 2 million pixels.
     let least = crate::wgpu::Limits::default();
-    assert_eq!(preview_pixels([2560, 1280], Some(&least)), [1280, 640]);
-    let square = preview_pixels([2000, 2000], Some(&least));
+    assert_eq!(gpu_preview_pixels([2560, 1280], &least), [1280, 640]);
+    let square = gpu_preview_pixels([2000, 2000], &least);
     assert!(square[0] >= 1024 && square[0] == square[1], "{square:?}");
     let small = crate::wgpu::Limits {
         max_storage_buffer_binding_size: 16 << 20,
         ..least
     };
-    let size = preview_pixels([2560, 1280], Some(&small));
+    let size = gpu_preview_pixels([2560, 1280], &small);
     assert!((512..1280).contains(&size[0]), "{size:?}");
     assert!(crate::trace_gpu::frame_fits(size, &small).is_ok());
     // The CPU tracer's.
-    assert_eq!(preview_pixels([2560, 1280], None), [192, 96]);
+    assert_eq!(
+        crate::trace::view_size([2560, 1280], Session::new().cpu_preview_side),
+        [768, 384]
+    );
 }
 
 /// `tests/web_page.py` uses the editor in a browser, where it cannot ask for

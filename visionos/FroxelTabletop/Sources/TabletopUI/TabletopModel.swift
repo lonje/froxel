@@ -423,6 +423,18 @@ public final class TabletopModel {
         trace("setMirror \(mirror)")
         run { try $0.setMirror(mirror) }
     }
+    public func objectAction(_ action: Int32) {
+        run { core in status = try core.objectAction(action) }
+    }
+
+    public func saveObject() {
+        run { core in
+            let url = try core.saveObject(in: Self.documentsFolder())
+            exported = url
+            status = L("Saved {0}.", url.lastPathComponent)
+        }
+    }
+
     public func undo() { run { try $0.undo() } }
     public func redo() { run { try $0.redo() } }
 

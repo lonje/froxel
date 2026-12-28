@@ -7,6 +7,13 @@ when the state below changes.
 
 ## Where things stand
 
+- Large sparse scenes (#12) use the CPU tracer. Its preview now defaults
+  to 768 pixels on the longer side. The Render panel and touch light sheet
+  offer 192, 384, 768 and 1024. Test with objects distributed across a box
+  larger than 32 million cells. Copy, Paste and Save .vox under Objects
+  operate on the active object. Paste uses the static library insertion
+  path. The tabletop File menu also exposes object actions.
+
 - Android third-party VOX import (#11): the Scene sheet has an **Open…**
   action using Android's Storage Access Framework. The packaged picker
   activity streams the selected content URI to app-private storage and

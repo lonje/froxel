@@ -11,6 +11,24 @@ variants and large, regular geometry. Hand sculpting suits one specific
 shape that has to match a reference: a creature, a character, a hero prop.
 It is how agents should model living things through MCP.
 
+## Reuse an object
+
+Select an object in Objects, then use the … menu on desktop or the
+buttons above the list on touch screens. Copy keeps a snapshot in Froxel
+even when you open another document. Paste inserts static voxels beside
+the scene and matches palette colours and materials. Undo removes the
+insertion. For scripts or a rig, use Save .vox to write a separate file
+instead. Pick an unused name. Saving an object leaves the scene open.
+In Froxel Space, File → Object includes a button to cycle through objects.
+
+## Sharpen a CPU render
+
+When the size readout says CPU, use Render → CPU · Preview, or the sun
+button on a phone. Pick the maximum length in pixels of the longer edge.
+The default is 768. Increase to 1024 for more detail or reduce to 192
+for quicker feedback. The viewport keeps its aspect ratio. A larger frame
+takes longer to sample. The GPU preview still follows the device limits.
+
 ## Steps
 
 1. **Block out.** Import a sculpted or generated mesh with `import_mesh`

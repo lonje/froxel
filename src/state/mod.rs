@@ -1476,6 +1476,8 @@ pub struct Session {
     pub picked: HashSet<Cell>,
     pub selection_epoch: u64,
     select_anchor: Option<Cell>,
+    pub(crate) cpu_preview_side: u32,
+    pub(crate) object_clipboard: Option<(String, Vec<u8>)>,
     clipboard: Option<VoxelClipboard>,
     move_drag: Option<MoveDrag>,
     object_drag: Option<ObjectDrag>,
