@@ -1,0 +1,1 @@
+Large scenes now have a sharper CPU render. Tap the sun to adjust the resolution. Copy and paste individual objects or save one as a separate .vox file from Scene.

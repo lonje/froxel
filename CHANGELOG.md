@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+## 0.10.2 – 2026-12-28
+
+### Fixed
+
+- Large, widely spaced scenes now render at up to 768 pixels on the long
+  side by default when Froxel falls back to the CPU. Choose 192, 384, 768
+  or 1024 in Render settings or under the sun button on touch screens (#12).
+
+### Added
+
+- Copy an object and paste its voxels into another scene, or save the
+  selected object as a separate .vox without replacing the open scene.
+  Use the Objects menu on desktop, Scene on touch screens or File → Object
+  in Froxel Space.
+
 ## 0.10.1 – 2026-12-27
 
 ### Fixed

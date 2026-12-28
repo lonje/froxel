@@ -8,7 +8,7 @@
 # ghcr.io/lonje/froxel-mcp:<version>, the package server.json lists.
 FROM debian:bookworm-slim
 
-ARG FROXEL_VERSION=0.10.1
+ARG FROXEL_VERSION=0.10.2
 # Set by BuildKit; amd64 when the builder does not set it.
 ARG TARGETARCH
 
