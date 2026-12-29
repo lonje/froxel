@@ -1,0 +1,1 @@
+Metal reflections now show detail within each voxel face, so mirrors no longer look stepped.

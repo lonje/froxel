@@ -63,6 +63,9 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.10.4" date="2026-12-29">
+      <url type="details">https://github.com/lonje/froxel/releases/tag/v0.10.4</url>
+    </release>
     <release version="0.10.3" date="2026-12-28">
       <url type="details">https://github.com/lonje/froxel/releases/tag/v0.10.3</url>
     </release>
