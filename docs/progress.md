@@ -1,6 +1,6 @@
 # Progress and hand-off
 
-State of the work as of 2026-12-28, for a contributor who
+State of the work as of 2026-12-29, for a contributor who
 picks it up. Read [CLAUDE.md](../CLAUDE.md) first: its layout, test, parity,
 formatting, release and Git rules apply to every agent. Update this file
 when the state below changes.
@@ -122,9 +122,17 @@ when the state below changes.
   Windows PC and open Render mode. The processor draws the frame while FXC
   compiles the shader. That takes 22 s on one of GitHub's machines, and took
   30 s there with wgpu's loop counters.
-- 0.8.2 (store build 80299) went only to Froxel Space, which is in review;
-  [release-0.8.2.md](release-0.8.2.md) has its checklist. Froxel Space goes to
-  the current version when Apple has answered.
+- Apple rejected Froxel Space 0.8.2 (80299) on 2026-12-29 under 2.1(a).
+  Reproduced retreat on oblique pinches in the core while placement was
+  pending. A system pinch starting on a preview voxel now confirms the
+  pose and goes through normal editing. The base still accepts repositioning.
+  Before resubmission, test on Vision Pro with visionOS 27.3. Try both a
+  clean install and an update, opening a library model first and also after
+  Place in front of me. Try Place again, pinch the model repeatedly from
+  above, undo, and check two-hand movement and tracking recovery. Check
+  both with and without hand tracking. No headset or visionOS simulator
+  runtime available for this fix. See [release-0.8.2.md](release-0.8.2.md)
+  for earlier checks.
 - 0.8.1 (store build 80199) is out on GitHub, the App Store (iPhone and iPad),
   and Google Play; [release-0.8.1.md](release-0.8.1.md) lists what was checked.
 - Apple rejected Froxel Space 0.8.0 on 2026-12-22 (2.1(a): "Save first" and

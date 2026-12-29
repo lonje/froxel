@@ -530,3 +530,46 @@ fn object_actions_copy_paste_and_save_one_without_replacing() {
         assert_eq!(model.objects.len(), 1);
     }
 }
+
+#[test]
+fn a_table_tap_repositions_the_preview_but_a_library_model_tap_edits_it() {
+    use crate::tabletop::spatial::Phase;
+
+    let mut t = Tabletop::new();
+    assert!(t.place_manually(Mat4::IDENTITY));
+    t.open_library(0, false).unwrap();
+    let before = t.room_from_cells();
+    let b = t.build_box();
+    let (o, d) = down(&t, b.min.0 + 1, b.min.1 + 1);
+    assert_eq!(t.spatial_pinch(1, Phase::End, 0.0, o, d), Outcome::Ignored);
+    assert_eq!(t.stage(), Stage::Candidate);
+    assert_ne!(t.room_from_cells(), before);
+
+    let root = t.room_from_cells();
+    let count = t.cell_count();
+    let selected = t.session.selected;
+    let cells = world(&t);
+    let &(x, y, z) = cells.keys().max_by_key(|&&(x, y, z)| (z, x, y)).unwrap();
+    let o = root.transform_point3(Vec3::new(x as f32 + 0.5, y as f32 + 0.5, z as f32 + 8.0));
+    let d = root.transform_vector3(-Vec3::Z).normalize();
+    assert_eq!(t.spatial_pinch(2, Phase::Move, 1.0, o, d), Outcome::Armed);
+    assert_eq!(t.stage(), Stage::Placed);
+    assert_eq!(
+        t.spatial_pinch(2, Phase::End, 1.05, o, d),
+        Outcome::Committed
+    );
+    assert_eq!(t.room_from_cells(), root);
+    // The topmost part of this starter is not initially selected.
+    // The first tap selects it, the next adds a voxel on its top face.
+    assert_ne!(t.session.selected, selected);
+    assert_eq!(t.cell_count(), count);
+    assert_eq!(
+        t.spatial_pinch(3, Phase::End, 1.2, o, d),
+        Outcome::Committed
+    );
+    assert_eq!(t.room_from_cells(), root);
+    assert!(world(&t).contains_key(&(x, y, z + 1)));
+    assert_eq!(t.cell_count(), count + 1);
+    assert!(t.undo());
+    assert_eq!(world(&t), cells);
+}

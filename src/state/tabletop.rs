@@ -33,6 +33,11 @@ pub(crate) enum Phase {
 }
 
 impl Session {
+    /// Placement must respect every visible object, even if another is active.
+    pub(crate) fn tabletop_hits_model(&self, origin: Vec3, dir: Vec3) -> bool {
+        self.pick_object(origin, dir).is_some()
+    }
+
     /// A new document of one empty object, the way the tabletop starts:
     /// the editor's default palette and materials, no history, clean.
     pub(crate) fn tabletop_blank(&mut self) {

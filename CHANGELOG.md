@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Fixed
+
+- In Froxel Space, pinching a model during placement now confirms its
+  position and starts editing without pushing it away.
+
 ## 0.10.4 – 2026-12-29
 
 ### Fixed

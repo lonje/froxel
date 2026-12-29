@@ -5,9 +5,9 @@
 //! at its end is a whole tap (a begin, then the end). The shell passes every
 //! event with its id hashed to a number; this module gives each id a hand
 //! number for [`Tabletop::pinch_begin`] and the rest, and forgets it at its
-//! end. While the base is not placed, a pinch aims the candidate instead of
-//! editing. Two ids down on the placed model are a grab ([`super::grab`]),
-//! as any two system pinches are.
+//! end. A pinch on a preview model confirms it and starts editing. A
+//! pinch on the table still aims the candidate. Two ids down on the placed
+//! model are a grab ([`super::grab`]), as any two system pinches are.
 //!
 //! The status lines and the hand-tracking note are window text: they go
 //! through the catalogs (`tr!`), in the language the shell set with
@@ -105,6 +105,17 @@ impl Tabletop {
         origin: Vec3,
         dir: Vec3,
     ) -> Outcome {
+        // Projecting an elevated voxel onto the table behind it makes the
+        // model retreat with every tap. Only a new pinch can confirm, so
+        // dragging the base under a finger never starts an edit mid-drag.
+        if self.stage() == Stage::Candidate
+            && phase == Phase::Begin
+            && self
+                .cell_ray(super::Ray { origin, dir })
+                .is_some_and(|(o, d)| self.session.tabletop_hits_model(o, d))
+        {
+            self.confirm();
+        }
         if matches!(self.stage(), Stage::Unplaced | Stage::Candidate) {
             // Placing: a pinch on a table or on the base moves the candidate.
             if matches!(phase, Phase::Begin | Phase::Move) {
