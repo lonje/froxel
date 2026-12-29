@@ -4,7 +4,7 @@
     python3 tools/sync_versions.py           # rewrite them
     python3 tools/sync_versions.py --check   # exit 1 when one differs
 
-The files are the Godot plugin.cfg, the Blender manifest and bl_info, the MCP
+The files include the Unity and Unreal manifests, the Godot plugin.cfg, the Blender manifest and bl_info, the MCP
 Registry server.json (version and image tag), the Claude Code plugin.json, the
 Dockerfile's default FROXEL_VERSION, and the Vision Pro app's Xcode project
 (MARKETING_VERSION, and CURRENT_PROJECT_VERSION from packaging/build_number.sh).
@@ -80,6 +80,10 @@ def bl_info(text, version):
 
 
 FILES = {
+    "unity/com.lonje.froxel/package.json": plugin_json,
+    "unreal/FroxelBridge/FroxelBridge.uplugin": sub(
+        r'^  "VersionName": ".*",$', lambda v: f'  "VersionName": "{v}",'
+    ),
     "godot/addons/froxel_bridge/plugin.cfg": sub(r'^version=".*"$', lambda v: f'version="{v}"'),
     "blender/froxel_bridge/blender_manifest.toml": sub(r'^version = ".*"$', lambda v: f'version = "{v}"'),
     "blender/froxel_bridge/__init__.py": bl_info,

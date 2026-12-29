@@ -1,4 +1,15 @@
-# Godot and Blender
+# Editor bridges
+
+- [Unity 6](../unity/com.lonje.froxel/README.md) uses an Editor window
+  and glTFast. The release archive ends in `-unity.tgz`.
+- [Unreal Engine 5](../unreal/FroxelBridge/README.md) uses the Tools menu
+  and Interchange. Extract `-unreal.zip` into the project's Plugins folder.
+- Godot and Blender instructions follow below.
+
+Unity and Unreal use the same protocol as the other clients. Refresh on save
+updates the model only. Read parameters again to reload their current values.
+
+## Godot and Blender
 
 The bridge is new in 0.2.0. Each release has the Godot plugin and the Blender
 add-on as zips next to the Froxel downloads.

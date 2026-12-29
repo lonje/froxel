@@ -7,6 +7,11 @@ when the state below changes.
 
 ## Where things stand
 
+- Unity 6 and Unreal Engine 5 clients use the existing bridge protocol.
+  See docs/bridges.md for setup and tools/package_bridges.py for packaging.
+  Check the editor import, parameter updates, save refresh and independent
+  bake in both editors before shipping the first packages.
+
 - Metal reflections (#14) use the ray intersection on CPU and GPU. The
   regression test reflects two different emitters in one voxel face.
 
