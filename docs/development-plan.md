@@ -263,32 +263,36 @@ in the glb's cubic spline samplers and its poses and timing in the sheet.
 ## 1.0 — Game engine workflows
 
 [Godot and Blender](bridges.md) already ship as add-ons. Keep both working.
-Unity currently has a [sprite import workflow](sprites.md). The new deliverable
-is a Unity Editor package using the existing Froxel Bridge protocol.
+Unity and Unreal share the local [bridge protocol](bridges.md). The first
+packages are in the release workflow, pending publication. See the
+[editor checks](bridges.md#unity-and-unreal-verification) for fixtures and limits.
 
 ### Unity Froxel Bridge
 
-Set aside (the user, 2026-12-17): no Unity work until it is asked for
-again. The items stay as the plan for it.
+- [x] Package the Unity 6 Editor window with glTFast 6.22.0, Newtonsoft JSON
+  and the Animation, Image Conversion and Physics modules. Install the UPM
+  tarball in a clean project and document setup and dependencies.
+- [x] Authenticate using a local session file, read the script schema, apply
+  parameters on demand, reimport on a changed save counter and bake a separate
+  prefab with its own GLB and optional bounding box collider.
+- [x] Verify mesh, palette texture, skeleton, clip timing, marker and offline
+  prefab references in Unity 6000.7.1f1 on macOS (2026-12-29).
+- [ ] Check busy and expired sessions, domain reload, reconnect and failed
+  bake recovery. Test upgrades, add a sample scene and automate Edit Mode
+  coverage for supported versions. Include package validation in release CI.
+- [ ] Evaluate Inspector integration and debounced previews. Check axes,
+  scale and pivots against the shared fixture and document dependency licenses.
 
-- [ ] Choose supported Unity editor versions and a glTF importer. Document
-  dependencies and licenses. Provide an installable Unity Package Manager
-  package, a sample scene and setup instructions.
-- [ ] Connect from an editor window using a trusted local session file.
-  Follow the [protocol](bridges.md#protocol) for authentication, framing,
-  request IDs and disconnects. Keep tokens out of logs and project files.
-  Handle a busy server, expired session and editor reload cleanly.
-- [ ] Show script parameters in the Inspector. Validate changes, debounce
-  preview updates and retain the last successful preview on errors.
-- [ ] Import meshes, palette materials, bones, clips and markers. Verify
-  handedness, scale, pivots and animation timing with shared fixtures.
-- [ ] Bake an independent prefab with optional colliders. Verify it works
-  after closing Froxel and reopening Unity. A failed bake must preserve
-  the last working prefab and its references.
-- [ ] Run Unity Edit Mode tests and a sample project on each supported
-  version. Check installation from a clean project, reconnect, parameter
-  edits, offline playback and upgrade. Keep Unity verification separate
-  from Godot tests. Add package validation to the release workflow.
+### Unreal Engine Froxel Bridge
+
+- [x] Package the editor plugin, register Tools actions and use Interchange
+  to import and update meshes from a local session. Warn on a change between
+  static and skeletal mesh types without deleting referenced assets.
+- [x] Verify the plugin ZIP, parameter changes, save refresh, independent
+  bake, material, texture, skeleton, animation length and offline assets
+  in Unreal Engine 5.9 on macOS (2026-12-29).
+- [ ] Check menu interaction, automatic ticking, reconnect and upgrades in
+  the graphical editor. Verify collision shapes and marker placement in a level.
 
 ### Shared workflows
 
@@ -299,7 +303,7 @@ again. The items stay as the plan for it.
     bridge reading its input again, Godot **Refresh On Save** and **On
     Conflict**, Blender **Refresh on save**; `tests/bridge_godot.py` and
     `tests/bridge_blender.py` save mid-session and check the merge. Unity
-    items are set aside (the user, 2026-12-17).
+    and Unreal refresh checks are recorded above.
   - Export profiles and mesh budgets (2026-12-17): `profile` and `budget` on
     `export_mesh` and `export_models`, the Export section's Profile and
     Budget ([export-profiles.md](export-profiles.md)).

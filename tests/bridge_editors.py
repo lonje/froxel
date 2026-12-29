@@ -24,7 +24,10 @@ class EditorTests(unittest.TestCase):
             package(Path(tmp))
             version = cargo_version()
             with tarfile.open(Path(tmp) / f"froxel-{version}-unity.tgz") as tar:
-                self.assertEqual(json.load(tar.extractfile("package/package.json"))["version"], version)
+                manifest = json.load(tar.extractfile("package/package.json"))
+                self.assertEqual(manifest["version"], version)
+                for module in ("animation", "imageconversion", "physics"):
+                    self.assertIn("com.unity.modules." + module, manifest["dependencies"])
                 for file in tar.getnames():
                     self.assertTrue(file.startswith("package/"))
                     if file.endswith((".cs", ".asmdef")):

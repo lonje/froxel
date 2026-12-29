@@ -9,8 +9,9 @@ when the state below changes.
 
 - Unity 6 and Unreal Engine 5 clients use the existing bridge protocol.
   See docs/bridges.md for setup and tools/package_bridges.py for packaging.
-  Check the editor import, parameter updates, save refresh and independent
-  bake in both editors before shipping the first packages.
+  Packaged Unity 6000.7.1f1 and Unreal 5.9 checks passed on macOS
+  (2026-12-29), including offline reopen. See the verification notes in
+  docs/bridges.md and remaining interactive checks in docs/development-plan.md.
 
 - Metal reflections (#14) use the ray intersection on CPU and GPU. The
   regression test reflects two different emitters in one voxel face.

@@ -20,6 +20,7 @@ watching = False
 previous = None
 next_poll = 0
 ticker = None
+last_mesh_type = None
 
 
 def settings():
@@ -64,6 +65,7 @@ def fetch(action, last):
 
 
 def import_model(file, focus):
+    global last_mesh_type
     task = unreal.AssetImportTask()
     folder = "/Game/Froxel/" + file.stem
     for key, value in {"automated": True, "filename": str(file), "destination_path": folder,
@@ -71,10 +73,19 @@ def import_model(file, focus):
         task.set_editor_property(key, value)
     unreal.AssetToolsHelpers.get_asset_tools().import_asset_tasks([task])
     objects = task.get_objects()
-    if not objects:
-        raise RuntimeError("No assets imported. Check Interchange glTF support and the Output Log.")
+    meshes = [obj for obj in objects if isinstance(obj, (unreal.StaticMesh, unreal.SkeletalMesh))]
+    if not meshes:
+        raise RuntimeError("No mesh imported. Check Interchange glTF support and the Output Log.")
+    if file.stem == "Model":
+        # Interchange keeps the old asset when a rig is added or removed.
+        # Deleting it would break references in existing levels.
+        mesh_type = meshes[0].get_class().get_name()
+        if last_mesh_type is not None and mesh_type != last_mesh_type:
+            unreal.log_warning("Froxel mesh type changed. Existing actors keep their original mesh. "
+                               "Use the newly imported mesh: " + meshes[0].get_path_name())
+        last_mesh_type = mesh_type
     if focus:
-        unreal.EditorAssetLibrary.sync_browser_to_objects([obj.get_path_name() for obj in objects])
+        unreal.EditorAssetLibrary.sync_browser_to_objects([obj.get_path_name() for obj in meshes])
     unreal.log("Froxel imported " + folder)
 
 

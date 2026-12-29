@@ -18,3 +18,9 @@ Unity resolves glTFast and Newtonsoft JSON from the Unity registry.
 
 Keep the original session file private and outside the project. Stop refresh
 before switching documents. Imported files remain usable after Froxel closes.
+
+Bake also creates a prefab alongside its GLB. Keep the pair together. Enable
+**Add a bounding box collider** before baking for a single BoxCollider around
+the imported renderers at rest. It does not follow individual bones or use
+marker boxes. The package requires Unity's Animation, Image Conversion and
+Physics modules for clips, palette textures and colliders respectively.

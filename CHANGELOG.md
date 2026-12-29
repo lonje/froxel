@@ -6,6 +6,8 @@
 
 - Editor bridges for Unity 6 and Unreal Engine 5 import Froxel models,
   apply script parameters, refresh on save and bake independent copies.
+  Unity can add a bounding box collider to the baked prefab. Unreal warns
+  when the imported mesh changes between static and skeletal types.
 
 ### Fixed
 

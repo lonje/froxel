@@ -17,7 +17,7 @@ namespace Froxel.Editor
         JArray schema;
         readonly Dictionary<string, string> lists = new Dictionary<string, string>();
         Vector2 scroll;
-        bool busy, failed, follow;
+        bool busy, failed, follow, colliderOnBake;
         long? saves;
         double nextPoll;
 
@@ -78,6 +78,7 @@ namespace Froxel.Editor
             EditorGUILayout.EndScrollView();
             if (schema.Count > 0 && GUILayout.Button("Apply parameters and import")) Run("evaluate");
             if (GUILayout.Button("Import current model")) Run("export");
+            colliderOnBake = EditorGUILayout.ToggleLeft("Add a bounding box collider to the baked prefab", colliderOnBake);
             if (GUILayout.Button("Bake a separate copy")) Run("export", true);
             var enabled = EditorGUILayout.ToggleLeft("Refresh imported model on Froxel save", follow);
             if (enabled != follow)
@@ -92,6 +93,32 @@ namespace Froxel.Editor
             if (!follow || busy || EditorApplication.timeSinceStartup < nextPoll) return;
             nextPoll = EditorApplication.timeSinceStartup + 1;
             Run("status");
+        }
+
+        static GameObject BakePrefab(GameObject model, string source, bool collider, out string path)
+        {
+            path = AssetDatabase.GenerateUniqueAssetPath(Path.ChangeExtension(source, ".prefab"));
+            // Work on a temporary instance. Keep the imported mesh and material
+            // references in the separate GLB, never in the live Model.glb.
+            var instance = Instantiate(model);
+            try
+            {
+                instance.name = Path.GetFileNameWithoutExtension(path);
+                if (collider)
+                {
+                    var renderers = instance.GetComponentsInChildren<Renderer>(true);
+                    var bounds = renderers[0].bounds;
+                    foreach (var renderer in renderers) bounds.Encapsulate(renderer.bounds);
+                    var box = instance.AddComponent<BoxCollider>();
+                    box.center = instance.transform.InverseTransformPoint(bounds.center);
+                    var size = instance.transform.InverseTransformVector(bounds.size);
+                    box.size = new Vector3(Mathf.Abs(size.x), Mathf.Abs(size.y), Mathf.Abs(size.z));
+                }
+                var prefab = PrefabUtility.SaveAsPrefabAsset(instance, path);
+                if (!prefab) throw new InvalidOperationException("Could not save " + path);
+                return prefab;
+            }
+            finally { DestroyImmediate(instance); }
         }
 
         async void Run(string op, bool bake = false)
@@ -145,7 +172,8 @@ namespace Froxel.Editor
                 finally { File.Delete(temp); }
                 AssetDatabase.ImportAsset(dest, ImportAssetOptions.ForceSynchronousImport | ImportAssetOptions.ForceUpdate);
                 var model = AssetDatabase.LoadAssetAtPath<GameObject>(dest);
-                if (!model) throw new InvalidOperationException("Check the glTFast importer in the Console.");
+                if (!model || !model.GetComponentInChildren<Renderer>(true)) throw new InvalidOperationException("Check the glTFast importer in the Console.");
+                if (bake) model = BakePrefab(model, dest, colliderOnBake, out dest);
                 if (op != "status") EditorGUIUtility.PingObject(model);
                 message = "Imported " + dest + ". Drag it into the scene.";
             }

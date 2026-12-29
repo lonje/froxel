@@ -24,3 +24,8 @@ Interchange glTF importer. The Python menu runs only in the editor.
 
 The generated assets stay in Content when Froxel closes. Interchange controls
 how meshes, materials and animation are split into assets.
+
+When switching between static and skeletal meshes, Interchange keeps both
+assets. The bridge selects the newly imported mesh on manual import and
+logs a warning on type changes during a session. Assign the new mesh to an
+appropriate actor. Existing level references are preserved.
