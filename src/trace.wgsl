@@ -53,12 +53,10 @@ struct Adapt {
 struct Hit {
     found: bool,
     slot: u32,
-    // The face centre for metal reflections.
-    point: vec3<f32>,
     // Faces the ray, except where a ray inside glass leaves it: then it
     // points out of the glass, along the ray.
     normal: vec3<f32>,
-    // Actual intersection for glass and diffuse lighting, including shadows.
+    // Ray intersection used for lighting and secondary rays.
     at: vec3<f32>,
 }
 struct Sample {
@@ -212,7 +210,6 @@ fn march_grid(origin_in: vec3<f32>, dir: vec3<f32>, t_out: ptr<function, f32>) -
     var miss: Hit;
     miss.found = false;
     miss.slot = 0u;
-    miss.point = origin_in;
     miss.normal = vec3<f32>(0.0, 0.0, 1.0);
     miss.at = origin_in;
     if (dot(dir, dir) < 1e-8) { return miss; }
@@ -260,7 +257,6 @@ fn march_grid(origin_in: vec3<f32>, dir: vec3<f32>, t_out: ptr<function, f32>) -
         hit.found = true;
         hit.slot = first;
         hit.normal = face;
-        hit.point = vec3<f32>(cell) + vec3<f32>(0.5) + face * 0.5;
         hit.at = origin;
         return hit;
     }
@@ -286,20 +282,17 @@ fn march_grid(origin_in: vec3<f32>, dir: vec3<f32>, t_out: ptr<function, f32>) -
             hit.found = true;
             hit.slot = slot;
             hit.normal = normal;
-            hit.point = vec3<f32>(cell) + vec3<f32>(0.5) + normal * 0.5;
             hit.at = origin + dir * (entered - entry);
             return hit;
         }
         if (inside != 0u) {
             // Leaving the glass into air: the face of the last glass cell,
             // its normal out of the glass.
-            let last = select(cell, cell - step, along);
             *t_out = entered;
             var hit: Hit;
             hit.found = true;
             hit.slot = inside;
             hit.normal = -normal;
-            hit.point = vec3<f32>(last) + vec3<f32>(0.5) - normal * 0.5;
             hit.at = origin + dir * (entered - entry);
             return hit;
         }
@@ -325,12 +318,10 @@ fn node_hit(origin: vec3<f32>, inv: vec3<f32>, lo: vec3<f32>, hi: vec3<f32>, lim
 const BOX_MIN_T: f32 = 1e-4;
 
 // The nearest strand box closer than `limit`, as the CPU tracer's
-// `Boxes::hit`: the hit carries the distance in its point's x.
 fn strand_hit(origin: vec3<f32>, dir: vec3<f32>, limit: f32) -> Hit {
     var best: Hit;
     best.found = false;
     best.slot = 0u;
-    best.point = vec3<f32>(limit, 0.0, 0.0);
     best.normal = vec3<f32>(0.0, 0.0, 1.0);
     best.at = origin;
     if (u.dims.w == 0u) { return best; }
@@ -411,7 +402,7 @@ fn strand_hit(origin: vec3<f32>, dir: vec3<f32>, limit: f32) -> Hit {
                 best.slot = strands[at + 3u].x;
                 let row = bitcast<vec3<f32>>(strands[at + u32(axis)].xyz);
                 best.normal = safe_norm(row * sign);
-                best.point = vec3<f32>(t, 0.0, 0.0);
+                best.at = origin + dir * t;
             }
         }
     }
@@ -421,16 +412,10 @@ fn strand_hit(origin: vec3<f32>, dir: vec3<f32>, limit: f32) -> Hit {
 // The first cell or strand box along a ray.
 fn march(origin: vec3<f32>, dir: vec3<f32>) -> Hit {
     var limit = 1e30;
-    var hit = march_grid(origin, dir, &limit);
+    let hit = march_grid(origin, dir, &limit);
     if (!hit.found) { limit = 1e30; }
     let boxed = strand_hit(origin, dir, limit);
-    if (boxed.found) {
-        hit.found = true;
-        hit.slot = boxed.slot;
-        hit.normal = boxed.normal;
-        hit.point = origin + dir * boxed.point.x;
-        hit.at = hit.point;
-    }
+    if (boxed.found) { return boxed; }
     return hit;
 }
 
@@ -890,7 +875,7 @@ fn trace_sample(px: vec2<u32>, sample_i: u32) -> Sample {
             let wi = reflect_dir(dir, facet);
             if (dot(wi, hit.normal) <= 0.0) { break; }
             throughput = throughput * alb;
-            origin = hit.point + wi * 0.001;
+            origin = leave(hit.at, hit.normal, wi);
             dir = wi;
             after_diffuse = false;
             continue;

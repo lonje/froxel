@@ -7,6 +7,9 @@ when the state below changes.
 
 ## Where things stand
 
+- Metal reflections (#14) use the ray intersection on CPU and GPU. The
+  regression test reflects two different emitters in one voxel face.
+
 - Palette sampling (#13) reuses the world-space hit. Test a translated
   object and a touch that ends within one frame. On a phone, open the
   swatch to sample or select all matching voxels in the active object.

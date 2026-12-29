@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Fixed
+
+- Metal reflections now show detail within each voxel face instead of stepping from one face to the next (#14).
+
 ## 0.10.3 – 2026-12-28
 
 ### Fixed

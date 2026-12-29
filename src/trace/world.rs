@@ -290,10 +290,8 @@ pub(super) fn march(world: &World, origin: Vec3, dir: Vec3) -> Option<Hit> {
     let grid = march_grid(world, origin, dir);
     let limit = grid.as_ref().map_or(f32::MAX, |(_, t)| *t);
     if let Some((t, normal, slot)) = world.boxes.hit(origin, dir, limit) {
-        let point = origin + dir * t;
         return Some(Hit {
-            point,
-            at: point,
+            at: origin + dir * t,
             normal,
             slot,
         });
@@ -410,7 +408,7 @@ fn walk(
     // that enters the box onto glass is entering it.
     let inside = match slot(cell) {
         Some(slot) if entry <= 0.0 && world.glass[slot as usize] => Some(slot),
-        Some(slot) => return Some((hit_at(cell, face, slot, origin), entry)),
+        Some(slot) => return Some((hit_at(face, slot, origin), entry)),
         None => None,
     };
     for _ in 0..MAX_STEPS {
@@ -436,13 +434,11 @@ fn walk(
         let at = origin + dir * (entered - entry);
         match (slot(cell), inside) {
             (Some(slot), Some(body)) if slot == body => {}
-            (Some(slot), _) => return Some((hit_at(cell, normal, slot, at), entered)),
+            (Some(slot), _) => return Some((hit_at(normal, slot, at), entered)),
             (None, Some(body)) => {
                 // Leaving the glass into air: the face of the last glass
                 // cell, its normal out of the glass.
-                let mut last = cell;
-                last[axis] -= step[axis];
-                return Some((hit_at(last, -normal, body, at), entered));
+                return Some((hit_at(-normal, body, at), entered));
             }
             (None, None) => {}
         }
@@ -450,15 +446,8 @@ fn walk(
     None
 }
 
-pub(super) fn hit_at(cell: [i32; 3], normal: Vec3, slot: u8, at: Vec3) -> Hit {
-    let point =
-        Vec3::new(cell[0] as f32, cell[1] as f32, cell[2] as f32) + Vec3::splat(0.5) + normal * 0.5;
-    Hit {
-        point,
-        at,
-        normal,
-        slot,
-    }
+fn hit_at(normal: Vec3, slot: u8, at: Vec3) -> Hit {
+    Hit { at, normal, slot }
 }
 
 /// A point just off a face at `at`, on the side `dir` goes to: across the

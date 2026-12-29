@@ -80,7 +80,7 @@ pub(super) fn shade_hit(
                     let next = radiance(
                         world,
                         session,
-                        (hit.point + wi * 0.001, wi),
+                        (leave(hit.at, hit.normal, wi), wi),
                         bounce + 1,
                         mul(throughput, albedo),
                         Event::Specular,
