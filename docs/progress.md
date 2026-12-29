@@ -127,17 +127,26 @@ when the state below changes.
   Windows PC and open Render mode. The processor draws the frame while FXC
   compiles the shader. That takes 22 s on one of GitHub's machines, and took
   30 s there with wgpu's loop counters.
-- Apple rejected Froxel Space 0.8.2 (80299) on 2026-12-29 under 2.1(a).
-  Reproduced retreat on oblique pinches in the core while placement was
-  pending. A system pinch starting on a preview voxel now confirms the
-  pose and goes through normal editing. The base still accepts repositioning.
-  Before resubmission, test on Vision Pro with visionOS 27.3. Try both a
-  clean install and an update, opening a library model first and also after
-  Place in front of me. Try Place again, pinch the model repeatedly from
-  above, undo, and check two-hand movement and tracking recovery. Check
-  both with and without hand tracking. No headset or visionOS simulator
-  runtime available for this fix. See [release-0.8.2.md](release-0.8.2.md)
+- Froxel Space 0.10.4 (100499) was resubmitted on 2026-12-29 and is
+  waiting for review with automatic release after approval. The signed
+  IPA from [run 52483584990](https://github.com/lonje/froxel/actions/runs/52483584990)
+  uses the visionOS 27.2 SDK. The local Release builds used SDK 27.3.
+  All 32 simulator self-test steps passed locally and on GitHub. Apple
+  accepted the upload. Review notes include the Gabled Cottage test.
+  Apple rejected 0.8.2 (80299) under 2.1(a). Reproduced retreat on oblique
+  pinches in the core while placement was pending. A system pinch starting
+  on a preview voxel now confirms the pose and goes through normal editing.
+  The base still accepts repositioning. See [release-0.8.2.md](release-0.8.2.md)
   for earlier checks.
+  Verified d107d00 in Debug on the 4K Apple Vision Pro simulator, visionOS
+  27.3 (24N310). Xcode simulator panel clicks reached SpatialEventGesture
+  as indirect pinches. On Gabled Cottage, three roof taps took the count
+  from 1890 to 1893. After Place again, without pressing Confirm, the first
+  roof tap went from candidate to placed and added one voxel. Three more
+  taps reached 1897, Erase returned to 1896. The roof and walls stayed in
+  place. On this Mac, backboardd repeatedly timed out starting audio on
+  the default route. Selecting USB output for the simulator stabilized it.
+  Physical hardware and an app update remain untested.
 - 0.8.1 (store build 80199) is out on GitHub, the App Store (iPhone and iPad),
   and Google Play; [release-0.8.1.md](release-0.8.1.md) lists what was checked.
 - Apple rejected Froxel Space 0.8.0 on 2026-12-22 (2.1(a): "Save first" and
