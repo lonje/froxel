@@ -4,12 +4,18 @@
 
 ### Added
 
+- In Object mode on touch screens, use the checkboxes in Scene > Objects
+  to select multiple objects without a keyboard (#15).
+
 - Editor bridges for Unity 6 and Unreal Engine 5 import Froxel models,
   apply script parameters, refresh on save and bake independent copies.
   Unity can add a bounding box collider to the baked prefab. Unreal warns
   when the imported mesh changes between static and skeletal types.
 
 ### Fixed
+
+- Lifting a finger now completes a marquee selection. Sprite Studio stacks
+  settings above the preview on narrow screens so the player fits (#15).
 
 - In Froxel Space, pinching a model during placement now confirms its
   position and starts editing without pushing it away.

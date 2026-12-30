@@ -137,6 +137,12 @@ and the rest), so the same location can be built over MCP step by step.
 
 ## Hierarchy and groups
 
+On a touch screen, switch to **Object** mode (the shapes icon). Drag one
+finger from empty space across the objects and lift to select them. In a
+crowded scene, open **Scene → Objects** and use the checkboxes to add or
+remove individual objects. Tapping a name selects that object alone.
+Open **Inspector → Object → Hierarchy → Group selection** to group them.
+
 An object may name a **parent** object (by name, as markers name their
 object). Positions stay world cells, so parenting, unparenting, grouping,
 and ungrouping never move anything. Afterwards moving the parent (the

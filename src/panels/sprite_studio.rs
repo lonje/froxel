@@ -295,12 +295,15 @@ impl SpriteStudio {
             return;
         }
         self.poll(&ctx, session);
-        egui::Panel::left("sprite-settings")
-            .resizable(false)
-            .exact_size(280.0)
-            .show(ui, |ui| {
-                egui::ScrollArea::vertical().show(ui, |ui| self.settings_ui(ui, session));
-            });
+        // Keep at least one settings column of room for the player.
+        let settings = if ui.available_width() < 560.0 {
+            egui::Panel::top("sprite-settings-top").exact_size(ui.available_height() * 0.36)
+        } else {
+            egui::Panel::left("sprite-settings").exact_size(280.0)
+        };
+        settings.resizable(false).show(ui, |ui| {
+            egui::ScrollArea::vertical().show(ui, |ui| self.settings_ui(ui, session));
+        });
         egui::CentralPanel::default().show(ui, |ui| {
             ui.horizontal_wrapped(|ui| {
                 if crate::icons::button(ui, crate::icons::glyph::BACK, tr!("Back to editor"))

@@ -203,7 +203,9 @@ pub fn show(
     // only on the release frame. Keep aiming at that position.
     let aiming = pointer.button_down(egui::PointerButton::Primary)
         || pointer.button_released(egui::PointerButton::Primary);
-    let aim = hover.or_else(|| pointer.latest_pos().filter(|_| aiming));
+    // Touch release sends PointerGone, clearing latest_pos before we
+    // finish the drag. Keep the release coordinates for an active stroke.
+    let aim = hover.or_else(|| pointed.filter(|_| aiming && cache.anchor.is_some()));
     let ray = aim.map(|p| ray_through(session, rect, p));
     if pointer.button_pressed(egui::PointerButton::Primary) && hover.is_some() {
         cache.anchor = hover;

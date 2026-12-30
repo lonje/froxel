@@ -6,6 +6,9 @@ open document from a ring of directions into one sprite sheet: one column
 per direction, one row per pose or animation frame. The back arrow (**Back to
 editor**) or Escape returns.
 
+On narrow screens, scroll the settings above the preview. On wider
+screens the same controls appear to its left.
+
 ## Settings
 
 **Preset…** sets the studio for a kind of game in one choice: its

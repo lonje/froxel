@@ -1,11 +1,16 @@
 # Progress and hand-off
 
-State of the work as of 2026-12-29, for a contributor who
+State of the work as of 2026-12-30, for a contributor who
 picks it up. Read [CLAUDE.md](../CLAUDE.md) first: its layout, test, parity,
 formatting, release and Git rules apply to every agent. Update this file
 when the state below changes.
 
 ## Where things stand
+
+- Android (#15). In Object mode, drag from empty space and lift over
+  multiple objects. Check the selection in Scene > Objects, toggle members
+  with the checkboxes and use Inspector > Object > Hierarchy > Group selection.
+  Rotate the phone in Sprite Studio and check the player and sheet.
 
 - Unity 6 and Unreal Engine 5 clients use the existing bridge protocol.
   See docs/bridges.md for setup and tools/package_bridges.py for packaging.

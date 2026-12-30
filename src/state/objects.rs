@@ -1135,7 +1135,7 @@ impl Session {
         self.clear_picked();
     }
 
-    pub(super) fn toggle_object(&mut self, index: usize) {
+    pub(crate) fn toggle_object(&mut self, index: usize) {
         if index >= self.objects.len() {
             return;
         }

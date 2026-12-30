@@ -1171,6 +1171,16 @@ fn object_row(ui: &mut Ui, session: &mut Session, index: usize) {
                 session.status = err;
             }
         }
+        if session.editor_mode == EditorMode::Object {
+            let mut included = session.object_selection.contains(&index);
+            if ui
+                .add_sized([TOUCH, TOUCH], egui::Checkbox::without_text(&mut included))
+                .on_hover_text(&name)
+                .changed()
+            {
+                session.toggle_object(index);
+            }
+        }
         let text = if hidden {
             RichText::new(name).color(DIM)
         } else if selected {
@@ -1500,6 +1510,43 @@ mod tests {
         assert!(same == Tool::Brush && same_sheet == Sheet::Options);
         let (other, other_sheet) = pick_tool(Tool::Brush, Tool::Box);
         assert!(other == Tool::Box && other_sheet == Sheet::None);
+    }
+
+    #[test]
+    fn object_row_checkbox_adds_and_removes_without_a_keyboard() {
+        let ctx = egui::Context::default();
+        let mut session = Session::new();
+        session.editor_mode = EditorMode::Object;
+        session.objects.push(session.objects[0].clone());
+        let frame = |session: &mut Session, events| {
+            let input = egui::RawInput {
+                screen_rect: Some(egui::Rect::from_min_size(
+                    egui::Pos2::ZERO,
+                    egui::vec2(320., 700.),
+                )),
+                events,
+                ..Default::default()
+            };
+            ctx.run_ui(input, |ui| object_row(ui, session, 1))
+                .textures_delta
+                .clear();
+        };
+        frame(&mut session, vec![]);
+        let pos = egui::pos2(TOUCH + GAP + TOUCH / 2., TOUCH / 2.);
+        for expected in [vec![0, 1], vec![0]] {
+            for pressed in [true, false] {
+                frame(
+                    &mut session,
+                    vec![egui::Event::PointerButton {
+                        pos,
+                        button: egui::PointerButton::Primary,
+                        pressed,
+                        modifiers: Default::default(),
+                    }],
+                );
+            }
+            assert_eq!(session.object_selection, expected);
+        }
     }
 
     #[test]
