@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.10.6 – 2026-12-30
+
 ### Added
 
 - Touch users can add to or subtract from voxel selections, paint, delete,
