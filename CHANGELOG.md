@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Added
+
+- Touch users can add to or subtract from voxel selections, paint, delete,
+  copy, cut and paste selected voxels, and move them along any axis (#16).
+
 ## 0.10.5 – 2026-12-30
 
 ### Added

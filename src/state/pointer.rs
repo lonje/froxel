@@ -179,7 +179,7 @@ impl Session {
         }
     }
 
-    pub(super) fn can_select(&self) -> bool {
+    pub(crate) fn can_select(&self) -> bool {
         matches!(
             self.tool,
             Tool::Marquee | Tool::BoxSelect | Tool::FloodSelect
@@ -235,6 +235,12 @@ impl Session {
             }
             self.stroke = None;
             self.sculpt_stroke = None;
+        }
+        if self.grab == Grab::Select {
+            self.select_anchor = None;
+            if let Some(base) = self.box_selection_base.take() {
+                self.set_picked(base);
+            }
         }
         if self.grab == Grab::ObjectBrush {
             self.brush_cancel();

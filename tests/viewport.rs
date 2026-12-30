@@ -832,3 +832,30 @@ fn lifting_a_finger_finishes_the_object_marquee() {
     }
     assert_eq!(session.object_selection, vec![0, 1]);
 }
+
+#[test]
+fn a_quick_flood_tap_can_exclude_a_region_without_deleting_it() {
+    let mut s = Session::new();
+    s.tool = Tool::FloodSelect;
+    s.selection_mode = crate::state::SelectionMode::Subtract;
+    s.objects[0].cells = [((0, 0, 0), 4), ((4, 0, 0), 7)].into_iter().collect();
+    s.picked = [(0, 0, 0), (4, 0, 0)].into_iter().collect();
+    s.target = Vec3::splat(0.5);
+    let (ctx, mut cache) = (egui::Context::default(), ViewCache::new());
+    view_frame(&ctx, &mut s, &mut cache, vec![], |_| {});
+    let tap = |pressed| egui::Event::PointerButton {
+        pos: egui::pos2(400., 300.),
+        button: egui::PointerButton::Primary,
+        pressed,
+        modifiers: Default::default(),
+    };
+    view_frame(
+        &ctx,
+        &mut s,
+        &mut cache,
+        vec![tap(true), tap(false), egui::Event::PointerGone],
+        |_| {},
+    );
+    assert_eq!(s.picked, [(4, 0, 0)].into_iter().collect());
+    assert_eq!(s.objects[0].cells.len(), 2);
+}

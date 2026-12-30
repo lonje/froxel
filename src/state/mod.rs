@@ -12,6 +12,14 @@ use crate::rig::{Clip, Skeleton};
 
 pub type Cell = (i32, i32, i32);
 
+#[derive(Clone, Copy, Default, PartialEq, Eq)]
+pub(crate) enum SelectionMode {
+    #[default]
+    Replace,
+    Add,
+    Subtract,
+}
+
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Tool {
     Brush,
@@ -1476,6 +1484,9 @@ pub struct Session {
     pub picked: HashSet<Cell>,
     pub selection_epoch: u64,
     select_anchor: Option<Cell>,
+    pub(crate) selection_mode: SelectionMode,
+    // Box previews must always start with the selection before the drag.
+    box_selection_base: Option<HashSet<Cell>>,
     pub(crate) cpu_preview_side: u32,
     pub(crate) object_clipboard: Option<(String, Vec<u8>)>,
     clipboard: Option<VoxelClipboard>,

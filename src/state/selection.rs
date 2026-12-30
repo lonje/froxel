@@ -249,14 +249,44 @@ impl Session {
         }
     }
 
+    pub(crate) fn has_voxel_clipboard(&self) -> bool {
+        self.clipboard.is_some()
+    }
+
+    pub(crate) fn move_picked_by(&mut self, [x, y, z]: [i32; 3]) {
+        if (x, y, z) != (0, 0, 0) {
+            self.map_picked(|(a, b, c)| (a + x, b + y, c + z));
+        }
+    }
+
+    pub(crate) fn paint_selection(&mut self) {
+        let slot = self.active_slot;
+        if slot != 0 {
+            self.recolor_picked(|_| slot);
+        }
+    }
+
+    /// A touch on a button has no hover face. Offset from the copied cells.
+    pub(crate) fn paste_by(&mut self, [x, y, z]: [i32; 3]) {
+        if let Some(clip) = &self.clipboard {
+            let (a, b, c) = clip.origin;
+            self.paste_at((a + x, b + y, c + z));
+        }
+    }
+
     /// Writes the clipboard onto the hovered face, or back at its original
     /// origin when the pointer is not on a voxel. The pasted cells become
     /// the selection.
     pub fn paste_clipboard(&mut self) {
+        if let Some(clip) = &self.clipboard {
+            self.paste_at(self.paste_origin(clip));
+        }
+    }
+
+    fn paste_at(&mut self, origin: Cell) {
         let Some(clip) = self.clipboard.clone() else {
             return;
         };
-        let origin = self.paste_origin(&clip);
         self.checkpoint();
         let mut pasted = HashSet::with_capacity(clip.cells.len());
         {

@@ -7,6 +7,11 @@ when the state below changes.
 
 ## Where things stand
 
+- Touch selection (#16). Test Marquee, Box Select and Flood Select in
+  Model mode. Open Selection in the bottom strip for membership, editing
+  and clipboard commands. Test shrinking a box during an additive drag,
+  offset paste after Cut and undo after Move. See docs/hand-sculpting.md.
+
 - Android (#15). In Object mode, drag from empty space and lift over
   multiple objects. Check the selection in Scene > Objects, toggle members
   with the checkboxes and use Inspector > Object > Hierarchy > Group selection.

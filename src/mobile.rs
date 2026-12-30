@@ -60,6 +60,7 @@ enum Sheet {
     None,
     Tools,
     Options,
+    Selection,
     Color,
     Scene,
     Inspector,
@@ -71,6 +72,7 @@ mod files;
 #[cfg(any(target_arch = "wasm32", test))]
 pub(crate) mod fit;
 mod folders;
+mod selection;
 use files::FilePrompt;
 
 use crate::state::NextDocument;
@@ -86,6 +88,7 @@ pub struct MobileUi {
     hide_inspector: bool,
     /// Object-mode axis buttons flip instead of rotating.
     flip: bool,
+    selection_offset: [i32; 3],
     /// A long-press already redid; the release must not undo as well.
     redo_held: bool,
     /// A long-press on the color swatch armed sampling; the release must not
@@ -109,6 +112,7 @@ impl Default for MobileUi {
             form: Form::Phone,
             hide_inspector: false,
             flip: false,
+            selection_offset: [0; 3],
             redo_held: false,
             sample_held: false,
             tracked_slot: 0,
@@ -193,6 +197,15 @@ impl MobileUi {
             } else {
                 Sheet::Scene
             };
+            return true;
+        }
+        if id == "mobile.selection" {
+            self.sheet = if self.sheet == Sheet::Selection {
+                Sheet::None
+            } else {
+                Sheet::Selection
+            };
+            self.selection_offset = [0; 3];
             return true;
         }
         if id == "mobile.tool" {
@@ -321,6 +334,11 @@ pub fn show(
         mobile.sheet = Sheet::None;
     }
     if session.render_mode != RenderMode::Render && mobile.sheet == Sheet::Light {
+        mobile.sheet = Sheet::None;
+    }
+    if mobile.sheet == Sheet::Selection
+        && (session.editor_mode != EditorMode::Model || session.render_mode != RenderMode::Edit)
+    {
         mobile.sheet = Sheet::None;
     }
     let top_inset = (safe.min.y - full.min.y).max(0.0);
@@ -585,7 +603,14 @@ fn strip(ui: &mut Ui, session: &mut Session, mobile: &mut MobileUi, wide: bool) 
                 model_tools(ui, session, mobile);
             } else {
                 let spare = (ui.available_width() - UNDO_W - GAP).max(0.0);
-                ui.add_space(spare);
+                if session.can_select()
+                    || !session.picked.is_empty()
+                    || session.has_voxel_clipboard()
+                {
+                    selection::button(ui, session, mobile, spare);
+                } else {
+                    ui.add_space(spare);
+                }
             }
             undo_button(ui, session, mobile);
         }
@@ -612,11 +637,16 @@ fn model_tools(ui: &mut Ui, session: &mut Session, mobile: &mut MobileUi) {
     if response.clicked() {
         mobile.sheet = tool_tap(mobile.sheet);
     }
-    mode_segment(ui, fitted.modes, session);
-    if let Some(width) = fitted.size {
-        let mut size = session.brush_size;
-        stepper(ui, width, &mut size, 1, 63, |_| 1);
-        session.brush_size = size;
+    if session.can_select() {
+        let width = fitted.modes + fitted.size.map_or(0., |size| size + GAP);
+        selection::button(ui, session, mobile, width);
+    } else {
+        mode_segment(ui, fitted.modes, session);
+        if let Some(width) = fitted.size {
+            let mut size = session.brush_size;
+            stepper(ui, width, &mut size, 1, 63, |_| 1);
+            session.brush_size = size;
+        }
     }
     color_button(ui, fitted.swatch, session, mobile);
 }
@@ -905,6 +935,7 @@ fn sheet(ui: &mut Ui, session: &mut Session, mobile: &mut MobileUi, max_h: f32) 
     ui.set_min_width(ui.available_width());
     match mobile.sheet {
         Sheet::Tools => tools_sheet(ui, session, mobile, max_h),
+        Sheet::Selection => selection::sheet(ui, session, mobile),
         Sheet::Options => options_sheet(ui, session, max_h),
         Sheet::Color => color_sheet(ui, session, mobile, max_h),
         Sheet::Scene => scene_sheet(ui, session, mobile, max_h),
@@ -920,7 +951,7 @@ fn sheet_height(sheet: Sheet, max_h: f32) -> f32 {
         Sheet::Tools => tools.min(max_h),
         Sheet::Options => 300.0_f32.min(max_h),
         Sheet::Light => 224.0_f32.min(max_h),
-        Sheet::Color | Sheet::Scene | Sheet::Inspector => max_h,
+        Sheet::Selection | Sheet::Color | Sheet::Scene | Sheet::Inspector => max_h,
         Sheet::None => 0.0,
     }
 }
@@ -997,6 +1028,12 @@ fn color_sheet(ui: &mut Ui, session: &mut Session, mobile: &mut MobileUi, _max_h
     remember_slot(&mut mobile.recent, session.active_slot);
     scrolling(ui, |ui| {
         crate::panels::active_color(ui, session);
+        if session.editor_mode == EditorMode::Model
+            && !session.can_select()
+            && (!session.picked.is_empty() || session.has_voxel_clipboard())
+        {
+            selection::button(ui, session, mobile, ui.available_width());
+        }
         for (id, label) in [
             ("mobile.sample", tr_mark!("Tap a voxel to pick its color.")),
             ("mobile.select_color", tr_mark!("Select voxels by color")),
@@ -1350,7 +1387,12 @@ fn tool_tap(sheet: Sheet) -> Sheet {
     match sheet {
         Sheet::Tools => Sheet::Options,
         Sheet::Options => Sheet::None,
-        Sheet::None | Sheet::Color | Sheet::Scene | Sheet::Inspector | Sheet::Light => Sheet::Tools,
+        Sheet::Selection
+        | Sheet::None
+        | Sheet::Color
+        | Sheet::Scene
+        | Sheet::Inspector
+        | Sheet::Light => Sheet::Tools,
     }
 }
 
@@ -1644,6 +1686,12 @@ mod tests {
             let mut screens = vec![
                 ("main", Sheet::None, Tool::Brush, EditorMode::Model),
                 ("object mode", Sheet::None, Tool::Brush, EditorMode::Object),
+                (
+                    "selection",
+                    Sheet::Selection,
+                    Tool::Marquee,
+                    EditorMode::Model,
+                ),
                 ("tools", Sheet::Tools, Tool::Brush, EditorMode::Model),
                 ("colour", Sheet::Color, Tool::Brush, EditorMode::Model),
                 ("scene", Sheet::Scene, Tool::Brush, EditorMode::Model),

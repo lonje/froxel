@@ -202,6 +202,8 @@ impl Session {
             picked: HashSet::new(),
             selection_epoch: 1,
             select_anchor: None,
+            selection_mode: SelectionMode::Replace,
+            box_selection_base: None,
             cpu_preview_side: 768,
             object_clipboard: None,
             clipboard: None,

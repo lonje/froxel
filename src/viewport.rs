@@ -177,8 +177,10 @@ pub fn show(
         });
     let blocked = covered || pointed.is_some_and(|p| block.iter().any(|area| area.contains(p)));
     // A short tap may end with PointerGone in the same frame as the press.
-    // Use the retained position for sampling, including the HUD exclusion.
-    let position = if session.sample_armed && pointer.button_pressed(egui::PointerButton::Primary) {
+    // Use the retained position for sampling and selection, including the HUD exclusion.
+    let position = if (session.sample_armed || session.can_select())
+        && pointer.button_pressed(egui::PointerButton::Primary)
+    {
         pointed
     } else {
         pointer.hover_pos()
