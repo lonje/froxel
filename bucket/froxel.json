@@ -1,24 +1,24 @@
 {
-    "version": "0.10.5",
+    "version": "0.10.6",
     "description": "Voxel editor with a path tracer, rigging, glTF export, and an MCP server for agents.",
     "homepage": "https://github.com/lonje/froxel",
     "license": "MIT",
     "notes": "Windows builds are not code-signed yet; SmartScreen may ask on the first launch.",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/lonje/froxel/releases/download/v0.10.5/froxel-0.10.5-windows-x64.zip",
-            "hash": "1bd2bcecf793b2c88a12f1828fbd1c5c91483a2534a94d89f1241ab29e5d9e03",
-            "extract_dir": "froxel-0.10.5-windows-x64"
+            "url": "https://github.com/lonje/froxel/releases/download/v0.10.6/froxel-0.10.6-windows-x64.zip",
+            "hash": "ea5abd53b0f420a2839087f8f360f847234b0560cbefbed5de4dc2f955a9dec9",
+            "extract_dir": "froxel-0.10.6-windows-x64"
         },
         "32bit": {
-            "url": "https://github.com/lonje/froxel/releases/download/v0.10.5/froxel-0.10.5-windows-x86.zip",
-            "hash": "216c4c5fe12349c405ccf3a706de41e01c28b51da0dede5a1ff560522f4cd245",
-            "extract_dir": "froxel-0.10.5-windows-x86"
+            "url": "https://github.com/lonje/froxel/releases/download/v0.10.6/froxel-0.10.6-windows-x86.zip",
+            "hash": "6a9f4be0456c7a388712a44a5e0628f5dabae61e8b9f640c925842bd2ce2ed29",
+            "extract_dir": "froxel-0.10.6-windows-x86"
         },
         "arm64": {
-            "url": "https://github.com/lonje/froxel/releases/download/v0.10.5/froxel-0.10.5-windows-arm64.zip",
-            "hash": "8e10cfa0ac30908f08ce1b2c58bfcabcdb0e881d83bcc157af4f32934b23353c",
-            "extract_dir": "froxel-0.10.5-windows-arm64"
+            "url": "https://github.com/lonje/froxel/releases/download/v0.10.6/froxel-0.10.6-windows-arm64.zip",
+            "hash": "2de1f880b3f3d7d9a48ab093d65dca8de969f135633e5d2982a3c18b4659b55c",
+            "extract_dir": "froxel-0.10.6-windows-arm64"
         }
     },
     "bin": "froxel.exe",
