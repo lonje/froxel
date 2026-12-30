@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.10.5 – 2026-12-30
+
 ### Added
 
 - In Object mode on touch screens, use the checkboxes in Scene > Objects
