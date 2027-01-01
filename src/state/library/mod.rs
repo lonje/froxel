@@ -340,6 +340,32 @@ impl Asset {
     }
 }
 
+#[cfg(any(target_os = "ios", test))]
+pub(crate) fn island_workshop() -> Result<Vec<u8>, String> {
+    // A sparse arrangement leaves space for the player's own grove.
+    let mut scene: Value = serde_json::from_str(include_str!(
+        "../../../examples/library/Island_Hamlet.froxel.json"
+    ))
+    .map_err(|e| e.to_string())?;
+    for step in scene["steps"].as_array_mut().ok_or("missing island steps")? {
+        if step["tool"] == "scatter_instances" && step["arguments"]["count"] == 14 {
+            step["arguments"]["count"] = 3.into();
+        }
+    }
+    let mut doc = Session::new();
+    doc.replace_empty();
+    run_scene(&mut doc, &scene.to_string(), crate::script::SCRIPT_TIMEOUT)?;
+    doc.vox_bytes()
+}
+
+#[test]
+fn workshop_opens_as_an_unsaved_copy() {
+    let mut doc = Session::new();
+    doc.open_library_copy("Island Workshop", &island_workshop().unwrap()).unwrap();
+    assert!(doc.path.is_none());
+    assert!(doc.objects.len() > 1);
+}
+
 fn starters() -> Vec<Asset> {
     vec![
         Asset::new("Frog", tr_mark!("Starter"), Source::Frog),

@@ -114,7 +114,7 @@ cat >"$app/Info.plist" <<EOF
       <array>
         <dict>
           <key>UISceneConfigurationName</key><string>Default</string>
-          <key>UISceneDelegateClassName</key><string>WinitSceneDelegate</string>
+          <key>UISceneDelegateClassName</key><string>WorkshopSceneDelegate</string>
         </dict>
       </array>
     </dict>

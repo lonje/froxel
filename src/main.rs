@@ -765,6 +765,28 @@ impl Shell {
         if self.recovery.update(ui, &mut self.session) {
             return;
         }
+        #[cfg(target_os = "ios")]
+        if !self.mobile.asking() && !self.session.library_open && !self.session.sprites_open {
+            extern "C" {
+                fn froxel_island_workshop() -> i32;
+            }
+            // SAFETY: this synchronous UIKit adapter takes no arguments and runs on the main thread.
+            let event = unsafe { froxel_island_workshop() };
+            // A scene URL does not produce an input event in an idle winit window.
+            if event != 0 {
+                ctx.request_repaint_after(std::time::Duration::from_millis(500));
+            }
+            if event == 2 {
+                match state::library::island_workshop() {
+                    Ok(bytes) => self.mobile.open_library_copy(
+                        &mut self.session,
+                        "Island Workshop".into(),
+                        bytes,
+                    ),
+                    Err(error) => self.session.status = error,
+                }
+            }
+        }
         // Land a modifier stack evaluated on its worker thread.
         if self.session.poll_modifier_job() {
             ctx.request_repaint_after(std::time::Duration::from_millis(30));

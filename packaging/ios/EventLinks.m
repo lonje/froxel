@@ -21,9 +21,26 @@ static NSString *mailbox(void) {
         stringByAppendingPathComponent:@".event-link"];
 }
 
+static NSArray *effectiveEvents(void) {
+#if TARGET_OS_SIMULATOR
+    // The simulator harness may move the time window of an existing route only.
+    NSString *path = [mailbox().stringByDeletingLastPathComponent stringByAppendingPathComponent:@".event-preview"];
+    NSString *url = [NSString stringWithContentsOfFile:path encoding:NSUTF8StringEncoding error:nil];
+    if (url.length) {
+        for (NSDictionary *entry in eventCalendar()) {
+            if ([entry[@"url"] isEqual:url]) {
+                NSTimeInterval now = NSDate.date.timeIntervalSince1970;
+                return @[@{@"url":url, @"start":@(now-60), @"end":@(now+3600)}];
+            }
+        }
+    }
+#endif
+    return eventCalendar();
+}
+
 static void publishCalendar(void) {
     NSString *path = [mailbox().stringByDeletingLastPathComponent stringByAppendingPathComponent:@".event-calendar"];
-    NSData *json = [NSJSONSerialization dataWithJSONObject:eventCalendar() options:0 error:nil];
+    NSData *json = [NSJSONSerialization dataWithJSONObject:effectiveEvents() options:0 error:nil];
     if (![json writeToFile:path atomically:YES])
         [NSFileManager.defaultManager removeItemAtPath:path error:nil];
     [NSFileManager.defaultManager removeItemAtPath:mailbox() error:nil];
@@ -32,7 +49,7 @@ static void publishCalendar(void) {
 static BOOL receive(NSURL *url) {
     if (!url) return NO;
     NSTimeInterval now = NSDate.date.timeIntervalSince1970;
-    for (NSDictionary *event in eventCalendar()) {
+    for (NSDictionary *event in effectiveEvents()) {
         if (![url.absoluteString isEqual:event[@"url"]] ||
             now < [event[@"start"] doubleValue] || now >= [event[@"end"] doubleValue]) continue;
         NSData *payload = [NSJSONSerialization dataWithJSONObject:event options:0 error:nil];

@@ -68,3 +68,37 @@ void froxel_pick_vox(VoxResult reply) {
 
 #define EVENT_STANDALONE 1
 #import "EventLinks.m"
+
+// Called on the UI thread. Never accept a document path from an event link.
+int froxel_island_workshop(void) {
+    NSString *link = @"lonje-froxel://event/island-workshop";
+    NSTimeInterval now = NSDate.date.timeIntervalSince1970;
+    for (NSDictionary *e in effectiveEvents()) {
+        if (![e[@"url"] isEqual:link] || now < [e[@"start"] doubleValue] || now >= [e[@"end"] doubleValue]) continue;
+        NSData *data = [NSData dataWithContentsOfFile:mailbox()];
+        if (data) {
+            [NSFileManager.defaultManager removeItemAtPath:mailbox() error:nil];
+            NSDictionary *record = [NSJSONSerialization JSONObjectWithData:data options:0 error:nil];
+            if ([record isKindOfClass:NSDictionary.class] && [record[@"url"] isEqual:link]) return 2;
+        }
+        return 1;
+    }
+    return 0;
+}
+
+// UIKit delivers scene URLs to the scene delegate, including on cold launch.
+// Keep winit's window attachment and forward both URL entry points to EventLinks.
+@interface WorkshopSceneDelegate : UIResponder <UIWindowSceneDelegate>
+@property(nonatomic, strong) id<UIWindowSceneDelegate> windows;
+@end
+@implementation WorkshopSceneDelegate
+- (void)scene:(UIScene *)scene willConnectToSession:(UISceneSession *)session
+      options:(UISceneConnectionOptions *)options {
+    self.windows = [NSClassFromString(@"WinitSceneDelegate") new];
+    [self.windows scene:scene willConnectToSession:session options:options];
+    [self scene:scene openURLContexts:options.URLContexts];
+}
+- (void)scene:(UIScene *)scene openURLContexts:(NSSet<UIOpenURLContext *> *)contexts {
+    for (UIOpenURLContext *context in contexts) if (receive(context.URL)) break;
+}
+@end

@@ -7,9 +7,14 @@ when the state below changes.
 
 ## Where things stand
 
+The iOS Island Workshop link opens a separate, editable copy of the island
+scene during March 15–22, 2027 UTC (exclusive end). It uses the existing
+unsaved-work flow. The simulator alone accepts a matching URL in
+Documents/.event-preview to exercise the route outside that window.
+
 - The iOS bundle registers the lonje-froxel event scheme. The native event
-  calendar is empty. Before enabling an entry add the editor destination,
-  preserve unsaved changes and test launch and resume in a signed build.
+  calendar includes Island Workshop. The scene delegate forwards launch and
+  resume URLs and keeps winit window attachment. Verify on device before release.
 
 - Touch selection (#16). Test Marquee, Box Select and Flood Select in
   Model mode. Open Selection in the bottom strip for membership, editing
