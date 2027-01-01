@@ -82,6 +82,7 @@ cat >"$app/Info.plist" <<EOF
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+  $(cat "$root/packaging/ios/EventScheme.plist.inc")
   <key>CFBundleName</key><string>Froxel</string>
   <key>CFBundleDisplayName</key><string>Froxel</string>
   <key>CFBundleIdentifier</key><string>com.lonje.froxel</string>

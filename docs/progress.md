@@ -7,6 +7,10 @@ when the state below changes.
 
 ## Where things stand
 
+- The iOS bundle registers the lonje-froxel event scheme. The native event
+  calendar is empty. Before enabling an entry add the editor destination,
+  preserve unsaved changes and test launch and resume in a signed build.
+
 - Palette sampling (#13) reuses the world-space hit. Test a translated
   object and a touch that ends within one frame. On a phone, open the
   swatch to sample or select all matching voxels in the active object.

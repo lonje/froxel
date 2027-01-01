@@ -5,6 +5,8 @@ fn main() {
     #[cfg(target_os = "macos")]
     if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("ios") {
         println!("cargo:rerun-if-changed=packaging/ios/VoxPicker.m");
+        println!("cargo:rerun-if-changed=packaging/ios/EventLinks.m");
+        println!("cargo:rerun-if-changed=packaging/ios/EventCalendar.h");
         cc::Build::new()
             .file("packaging/ios/VoxPicker.m")
             .flag("-fobjc-arc")

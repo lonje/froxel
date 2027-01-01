@@ -65,3 +65,6 @@ void froxel_pick_vox(VoxResult reply) {
         [root presentViewController:picker animated:YES completion:nil];
     });
 }
+
+#define EVENT_STANDALONE 1
+#import "EventLinks.m"
