@@ -153,20 +153,33 @@ impl Session {
         };
     }
 
+    fn select_hits(&mut self, hits: HashSet<Cell>) {
+        let base = self.box_selection_base.as_ref().unwrap_or(&self.picked);
+        let next = match self.selection_mode {
+            SelectionMode::Replace => hits,
+            SelectionMode::Add => base.union(&hits).copied().collect(),
+            SelectionMode::Subtract => base.difference(&hits).copied().collect(),
+        };
+        self.set_picked(next);
+    }
+
     pub(super) fn begin_select(&mut self, ray: Option<(Vec3, Vec3)>) {
         match self.tool {
             Tool::FloodSelect => {
                 if let Some(hit) = self.hit_cell(ray) {
                     self.flood_at(hit);
                 } else {
-                    self.set_picked(HashSet::new());
+                    self.select_hits(HashSet::new());
                 }
             }
             Tool::BoxSelect => {
                 self.select_anchor = self.hit_cell(ray);
                 if self.select_anchor.is_none() {
-                    self.set_picked(HashSet::new());
+                    self.select_hits(HashSet::new());
                 } else {
+                    if self.selection_mode != SelectionMode::Replace {
+                        self.box_selection_base = Some(self.picked.clone());
+                    }
                     self.drag_box(ray);
                 }
             }
@@ -185,13 +198,14 @@ impl Session {
         match self.tool {
             Tool::Marquee => {
                 if let Some(cells) = &drag.marquee {
-                    self.set_picked(cells.iter().copied().collect());
+                    self.select_hits(cells.iter().copied().collect());
                 }
             }
             Tool::BoxSelect => self.drag_box(ray),
             _ => {}
         }
         self.select_anchor = None;
+        self.box_selection_base = None;
     }
 
     pub(super) fn drag_box(&mut self, ray: Option<(Vec3, Vec3)>) {
@@ -201,15 +215,15 @@ impl Session {
         let Some(end) = self.hit_cell(ray) else {
             return;
         };
-        self.set_picked(cells_in_aabb(&self.active().cells, anchor, end));
+        self.select_hits(cells_in_aabb(&self.active().cells, anchor, end));
     }
 
     pub(super) fn flood_at(&mut self, seed: Cell) {
         let Some(&slot) = self.active().cells.get(&seed) else {
-            self.set_picked(HashSet::new());
+            self.select_hits(HashSet::new());
             return;
         };
-        self.set_picked(flood_same(&self.active().cells, seed, slot));
+        self.select_hits(flood_same(&self.active().cells, seed, slot));
     }
 
     pub(super) fn local_ray(&self, ray: Option<(Vec3, Vec3)>) -> Option<(Vec3, Vec3)> {

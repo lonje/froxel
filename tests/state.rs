@@ -3490,3 +3490,65 @@ fn voxrt_ignores_voxel_order_and_names_the_copy_like_the_file() {
     std::fs::write(&path, &bytes).unwrap();
     crate::cli::check_round_trip(&path).unwrap_or_else(|err| panic!("{err}"));
 }
+
+#[test]
+fn selection_modes_combine_marquee_flood_and_live_box_hits() {
+    let mut s = Session::new();
+    let (a, b, c) = ((0, 0, 0), (1, 0, 0), (2, 0, 0));
+    s.active_mut().cells = [(a, 1), (b, 2), (c, 2)].into_iter().collect();
+    s.tool = Tool::Marquee;
+    let drag = ToolDrag {
+        rays: vec![],
+        face_steps: 1,
+        marquee: Some(vec![a]),
+        shift: false,
+        object_band: None,
+    };
+    s.picked.insert(b);
+    s.finish_select(None, &drag);
+    assert_eq!(s.picked, HashSet::from([a]));
+    s.selection_mode = SelectionMode::Add;
+    s.tool = Tool::FloodSelect;
+    let ray = |x: f32| Some((Vec3::new(x + 0.5, 0.5, 4.), -Vec3::Z));
+    s.begin_select(ray(1.));
+    assert_eq!(s.picked, HashSet::from([a, b, c]));
+    s.selection_mode = SelectionMode::Subtract;
+    s.tool = Tool::BoxSelect;
+    s.begin_select(ray(0.));
+    s.drag_select(ray(2.));
+    assert!(s.picked.is_empty());
+    s.finish_select(ray(1.), &drag);
+    assert_eq!(s.picked, HashSet::from([c]));
+    s.selection_mode = SelectionMode::Add;
+    s.begin_select(ray(0.));
+    s.drag_select(ray(1.));
+    s.finish_select(ray(0.), &drag);
+    assert_eq!(s.picked, HashSet::from([a, c]));
+    s.tool = Tool::Marquee;
+    s.selection_mode = SelectionMode::Subtract;
+    s.finish_select(None, &drag);
+    assert_eq!(s.picked, HashSet::from([c]));
+}
+
+#[test]
+fn touch_offsets_move_and_paste_only_the_picked_cells_in_one_undo_step() {
+    let mut s = Session::new();
+    s.active_mut().cells = [((0, 0, 0), 4), ((1, 0, 0), 7)].into_iter().collect();
+    s.picked.insert((0, 0, 0));
+    s.copy_picked();
+    s.hover = Some(Hit {
+        cell: (1, 0, 0),
+        normal: (1, 0, 0),
+    });
+    s.paste_by([2, -1, 3]);
+    assert_eq!(s.picked, HashSet::from([(2, -1, 3)]));
+    assert_eq!(s.active().cells.len(), 3);
+    s.move_picked_by([-1, 2, -2]);
+    assert_eq!(s.picked, HashSet::from([(1, 1, 1)]));
+    assert_eq!(s.active().cells[&(1, 1, 1)], 4);
+    assert_eq!(s.active().cells[&(1, 0, 0)], 7);
+    s.undo();
+    assert_eq!(s.active().cells[&(2, -1, 3)], 4);
+    s.undo();
+    assert_eq!(s.active().cells.len(), 2);
+}

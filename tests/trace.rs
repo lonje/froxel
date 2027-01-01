@@ -654,7 +654,7 @@ fn the_tracer_hits_strands_where_the_mesh_has_them() {
             centre + Vec3::new(rnd() - 0.5, rnd() - 0.5, rnd() - 0.5).normalize_or_zero() * 30.0;
         let aim = centre + Vec3::new(rnd() * 10.0 - 5.0, rnd() * 4.0 - 2.0, rnd() * 12.0 - 6.0);
         let dir = (aim - from).normalize();
-        let traced = march(&world, from, dir).map(|hit| (hit.point - from).length());
+        let traced = march(&world, from, dir).map(|hit| (hit.at - from).length());
         let meshed = tri_hit(from, dir);
         match (traced, meshed) {
             (Some(a), Some(b)) => {
@@ -2223,7 +2223,6 @@ fn next_event_estimation_matches_the_light_the_faces_send() {
     let world = build_world(&session);
     assert!(world.lights.len() > 6);
     let hit = Hit {
-        point: Vec3::new(1.5, 0.5, 1.0),
         // Off-centre so using the face centre for a light sample fails.
         at: Vec3::new(1.15, 0.75, 1.0),
         normal: Vec3::Z,
@@ -2323,4 +2322,45 @@ fn exporting_png_replaces_only_the_requested_directory_entry() {
     write_rgba_png(&output, 1, 1, &[255; 4]).unwrap();
     assert_eq!(std::fs::read(backup).unwrap(), b"previous");
     assert!(std::fs::read(output).unwrap().starts_with(b"\x89PNG"));
+}
+
+/// Rays from opposite halves of one mirror voxel meet different emitters.
+#[test]
+fn metal_reflects_detail_within_one_voxel_face() {
+    let size = [32, 32];
+    let mut session = Session::new();
+    session.objects[0].cells.clear();
+    voxel(&mut session, (0, 0, 0), 1);
+    session.palette[1] = [255; 4];
+    session.materials[1] = Material {
+        ty: MaterialType::Metal,
+        metallic: 1.0,
+        roughness: 0.0,
+        ..Material::default()
+    };
+    for (z, slot, color) in [(1, 2, [255, 0, 0, 255]), (2, 3, [0, 0, 255, 255])] {
+        voxel(&mut session, (0, 1, z), slot);
+        session.palette[slot as usize] = color;
+        session.materials[slot as usize] = Material {
+            ty: MaterialType::Emissive,
+            emission: 1.0,
+            emission_power: 1,
+            ..Material::default()
+        };
+    }
+    session.max_samples = 1;
+    session.max_bounces = 2;
+    session.orthographic = true;
+    session.yaw = -std::f32::consts::FRAC_PI_2;
+    session.pitch = 2.0_f32.atan();
+    session.distance = ortho_distance_for(32.0, size[1]);
+    session.target = Vec3::new(0.5, 0.5, 1.0);
+    for (tracer, rgba, _) in Tracers::new(size).frames(&session, size) {
+        let pixel = |y: usize| &rgba[(y * 32 + 16) * 4..(y * 32 + 16) * 4 + 3];
+        let (top, bottom) = (pixel(8), pixel(24));
+        assert!(
+            top[0] > top[2] && bottom[2] > bottom[0],
+            "{tracer}: {top:?} vs {bottom:?}"
+        );
+    }
 }

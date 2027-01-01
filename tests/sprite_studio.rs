@@ -236,3 +236,36 @@ fn a_sheet_larger_than_the_gpu_allows_is_thinned_for_the_panel() {
     assert_eq!(thinned[..5], [(0, 0), (2, 0), (4, 0), (6, 0), (0, 2)]);
     assert_eq!(shown(3).0, [3, 2]);
 }
+
+#[test]
+fn portrait_studio_keeps_the_player_and_sheet_on_screen() {
+    let mut doc = Session::new();
+    doc.sprites_open = true;
+    let mut studio = SpriteStudio::default();
+    let mut h = Harness::new();
+    h.settle(&mut studio, &mut doc);
+    let texture = studio.built.as_ref().unwrap().texture.id();
+    for width in [360., 320., 1024.] {
+        h.frame(&mut studio, &mut doc, width);
+        let output = h.frame(&mut studio, &mut doc, width);
+        let screen = egui::Rect::from_min_size(egui::Pos2::ZERO, vec2(width, 700.));
+        let images: Vec<_> = output
+            .shapes
+            .iter()
+            .filter_map(|shape| match &shape.shape {
+                egui::Shape::Mesh(mesh) if mesh.texture_id == texture => {
+                    let bounds = mesh.calc_bounds();
+                    Some((bounds, shape.clip_rect.intersect(screen)))
+                }
+                _ => None,
+            })
+            .collect();
+        assert_eq!(images.len(), 2, "{width}: {images:?}");
+        let (player, clip) = images[0];
+        assert!(
+            clip.contains_rect(player) && player.width() >= 100.,
+            "{width}: {images:?}"
+        );
+        assert!(images[1].1.intersects(images[1].0));
+    }
+}

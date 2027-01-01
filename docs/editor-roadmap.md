@@ -1,8 +1,7 @@
 # Froxel editor roadmap
 
 The feature pass and [stability audit](audit-2026-12-15.md) are complete.
-Continue with the [development plan](development-plan.md), starting with
-recovery for multiple documents. This page records the completed work.
+See the [development plan](development-plan.md) for current work. This page records the completed work.
 
 ## Baseline
 

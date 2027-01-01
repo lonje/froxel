@@ -177,8 +177,10 @@ pub fn show(
         });
     let blocked = covered || pointed.is_some_and(|p| block.iter().any(|area| area.contains(p)));
     // A short tap may end with PointerGone in the same frame as the press.
-    // Use the retained position for sampling, including the HUD exclusion.
-    let position = if session.sample_armed && pointer.button_pressed(egui::PointerButton::Primary) {
+    // Use the retained position for sampling and selection, including the HUD exclusion.
+    let position = if (session.sample_armed || session.can_select())
+        && pointer.button_pressed(egui::PointerButton::Primary)
+    {
         pointed
     } else {
         pointer.hover_pos()
@@ -203,7 +205,9 @@ pub fn show(
     // only on the release frame. Keep aiming at that position.
     let aiming = pointer.button_down(egui::PointerButton::Primary)
         || pointer.button_released(egui::PointerButton::Primary);
-    let aim = hover.or_else(|| pointer.latest_pos().filter(|_| aiming));
+    // Touch release sends PointerGone, clearing latest_pos before we
+    // finish the drag. Keep the release coordinates for an active stroke.
+    let aim = hover.or_else(|| pointed.filter(|_| aiming && cache.anchor.is_some()));
     let ray = aim.map(|p| ray_through(session, rect, p));
     if pointer.button_pressed(egui::PointerButton::Primary) && hover.is_some() {
         cache.anchor = hover;

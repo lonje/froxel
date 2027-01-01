@@ -1,0 +1,15 @@
+{
+  "FileVersion": 3,
+  "Version": 1,
+  "VersionName": "0.10.6",
+  "FriendlyName": "Froxel Bridge",
+  "Description": "Import and update voxel models from a local Froxel session.",
+  "Category": "Editor",
+  "CreatedBy": "Lonje",
+  "CanContainContent": true,
+  "EnabledByDefault": false,
+  "Plugins": [
+    {"Name": "PythonScriptPlugin", "Enabled": true},
+    {"Name": "EditorScriptingUtilities", "Enabled": true}
+  ]
+}

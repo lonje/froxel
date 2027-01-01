@@ -1,0 +1,15 @@
+{
+  "name": "com.lonje.froxel",
+  "version": "0.10.6",
+  "displayName": "Froxel Bridge",
+  "description": "Edit Froxel parameters and import voxel models in the Unity Editor.",
+  "license": "MIT",
+  "unity": "6000.0",
+  "dependencies": {
+    "com.unity.cloud.gltfast": "6.22.0",
+    "com.unity.nuget.newtonsoft-json": "3.2.2",
+    "com.unity.modules.animation": "1.0.0",
+    "com.unity.modules.imageconversion": "1.0.0",
+    "com.unity.modules.physics": "1.0.0"
+  }
+}

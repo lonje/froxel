@@ -1,4 +1,46 @@
-# Godot and Blender
+# Editor bridges
+
+- [Unity 6](../unity/com.lonje.froxel/README.md) uses an Editor window
+  and glTFast. The release archive ends in `-unity.tgz`.
+- [Unreal Engine 5](../unreal/FroxelBridge/README.md) uses the Tools menu
+  and Interchange. Extract `-unreal.zip` into the project's Plugins folder.
+- Godot and Blender instructions follow below.
+
+Unity and Unreal use the same protocol as the other clients. Refresh on save
+updates the model only. Read parameters again to reload their current values.
+
+## Unity and Unreal verification
+
+On 2026-12-29 the locally built tarball and ZIP passed these checks in
+fresh projects on macOS with Unity 6000.7.1f1 in batch mode and Unreal 5.9
+in the Python commandlet. Run `python3 tests/bridge_editors.py` for the
+archive and client tests. These alone do not launch either editor.
+
+1. Run `python3 tools/package_bridges.py dist`. Install the packages as
+   described above. Start a separate headless bridge for each editor on a
+   writable copy of `tests/fixtures/examples/lily_pad.vox`.
+2. Read four parameters. Import, set radius to 15 and apply. The lily pad
+   grows from 17 to 31 cells across. Bake it, enabling the Unity collider.
+3. Start refresh. Check that polling an unchanged save skips the import.
+   Copy the original lily pad over the input. The live mesh shrinks and the
+   bake stays large. Check the palette material and texture.
+4. Replace the input with the two-bone figure from `tests/sprites_godot.py`
+   and add a box marker named HitBox covering cells (0,0,0) through (3,3,5).
+   Import and bake. Unreal should warn about the type change. Check for a
+   skeletal mesh, skeleton, one-second sequence and Physics Asset.
+5. Close Froxel and both editors. Reopen the projects offline. Check the
+   baked geometry and material. In Unity verify HitBox, sample the wave
+   at 0.5 seconds (arm rotation 45 degrees), and check the figure's
+   bounding collider (8 × 6 × 4). In Unreal load the baked mesh and check
+   the sequence duration and physics asset again.
+
+The automated editor runs invoked the window operations and Unreal Python
+functions directly, including Unity Update and Unreal tick across the
+poll interval. Unity recovered after choosing a missing session and then
+reconnecting to the original one. Mouse input, scheduling in a visible
+window and physics simulation still need interactive checks.
+
+## Godot and Blender
 
 The bridge is new in 0.2.0. Each release has the Godot plugin and the Blender
 add-on as zips next to the Froxel downloads.

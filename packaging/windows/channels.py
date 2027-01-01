@@ -23,7 +23,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 REPO = "lonje/froxel"
 WINGET_ID = "Lonje.Froxel"
-WINGET_SCHEMA = "1.10.0"
+WINGET_SCHEMA = "1.28.0"
 ARCHES = ("x64", "x86", "arm64")
 SHORT = "Voxel editor with a path tracer, rigging, glTF export, and an MCP server for agents."
 DESCRIPTION = (

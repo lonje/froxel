@@ -125,6 +125,9 @@ public final class TabletopModel {
         guard let core else { return }
         do {
             let next = try core.state()
+            // The button and the first pinch on a preview model both
+            // confirm placement in Rust. Anchor either transition once.
+            let confirmed = state?.stage == .candidate && next.stage == .placed
             state = next
             renderer.update(state: next)
             renderer.apply(try core.syncMeshes())
@@ -132,7 +135,10 @@ public final class TabletopModel {
             // picked there moves the placement too) the new anchor would
             // not be made and the table never found again. The next refresh,
             // within a second, sees the difference still.
-            if next.placementEpoch != anchoredEpoch, trackedHead != nil {
+            if confirmed {
+                anchoredEpoch = next.placementEpoch
+                reanchor(stopPlanes: true)
+            } else if next.placementEpoch != anchoredEpoch, trackedHead != nil {
                 anchoredEpoch = next.placementEpoch
                 // A grab or a library model moved the placement: the world
                 // anchor follows (only once placed; a candidate has none).
@@ -146,7 +152,7 @@ public final class TabletopModel {
     /// Move the world anchor to the core's placement and keep the record.
     /// The old anchor stops reporting at once, so its stale pose never
     /// reaches the core.
-    private func reanchor() {
+    private func reanchor(stopPlanes: Bool = false) {
         guard let core else { return }
         let old = anchorID
         anchorID = nil
@@ -156,6 +162,10 @@ public final class TabletopModel {
             guard let record = try? core.placement(), let pose = try? core.anchorPose() else { return }
             anchorID = await arkit.addAnchor(at: pose)
             Self.keepRecord(anchorID, record)
+            if stopPlanes {
+                await arkit.stopPlanes()
+                return
+            }
             // Its first report can come before its id is known here and be
             // dropped; the anchor was just made where the table is.
             if state?.stage == .lost { run { try $0.setTracking(true) } }
@@ -384,18 +394,7 @@ public final class TabletopModel {
     }
 
     public func confirm() {
-        guard let core, (try? core.confirm()) == true else {
-            refresh()
-            return
-        }
-        refresh()
-        Task {
-            guard let record = try? core.placement(), let pose = try? core.anchorPose() else { return }
-            if let old = anchorID { await arkit.removeAnchor(old) }
-            anchorID = await arkit.addAnchor(at: pose)
-            Self.keepRecord(anchorID, record)
-            await arkit.stopPlanes()
-        }
+        run { _ = try $0.confirm() }
     }
 
     /// Place again (the table moved). The document is not touched.

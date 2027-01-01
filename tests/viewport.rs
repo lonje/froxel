@@ -801,3 +801,61 @@ fn a_touch_that_ends_in_one_frame_samples_without_painting() {
     assert!(!session.sample_armed);
     assert_eq!(session.objects[0].cells.len(), 1);
 }
+
+#[test]
+fn lifting_a_finger_finishes_the_object_marquee() {
+    let mut session = Session::new();
+    session.editor_mode = EditorMode::Object;
+    session.objects[0].cells = [((0, 0, 0), 1)].into_iter().collect();
+    let mut other = session.objects[0].clone();
+    other.translation = (4, 0, 0);
+    session.objects.push(other);
+    session.target = Vec3::new(2.5, 0.5, 0.5);
+    session.distance = 28.;
+    let (ctx, mut cache) = (egui::Context::default(), ViewCache::new());
+    let button = |pos, pressed| egui::Event::PointerButton {
+        pos,
+        button: egui::PointerButton::Primary,
+        pressed,
+        modifiers: Default::default(),
+    };
+    for events in [
+        vec![],
+        vec![button(egui::pos2(120., 150.), true)],
+        vec![egui::Event::PointerMoved(egui::pos2(300., 220.))],
+        vec![
+            button(egui::pos2(680., 510.), false),
+            egui::Event::PointerGone,
+        ],
+    ] {
+        view_frame(&ctx, &mut session, &mut cache, events, |_| {});
+    }
+    assert_eq!(session.object_selection, vec![0, 1]);
+}
+
+#[test]
+fn a_quick_flood_tap_can_exclude_a_region_without_deleting_it() {
+    let mut s = Session::new();
+    s.tool = Tool::FloodSelect;
+    s.selection_mode = crate::state::SelectionMode::Subtract;
+    s.objects[0].cells = [((0, 0, 0), 4), ((4, 0, 0), 7)].into_iter().collect();
+    s.picked = [(0, 0, 0), (4, 0, 0)].into_iter().collect();
+    s.target = Vec3::splat(0.5);
+    let (ctx, mut cache) = (egui::Context::default(), ViewCache::new());
+    view_frame(&ctx, &mut s, &mut cache, vec![], |_| {});
+    let tap = |pressed| egui::Event::PointerButton {
+        pos: egui::pos2(400., 300.),
+        button: egui::PointerButton::Primary,
+        pressed,
+        modifiers: Default::default(),
+    };
+    view_frame(
+        &ctx,
+        &mut s,
+        &mut cache,
+        vec![tap(true), tap(false), egui::Event::PointerGone],
+        |_| {},
+    );
+    assert_eq!(s.picked, [(4, 0, 0)].into_iter().collect());
+    assert_eq!(s.objects[0].cells.len(), 2);
+}

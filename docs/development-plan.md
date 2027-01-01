@@ -1,10 +1,11 @@
 # Froxel development plan
 
 The [editor feature checklist](editor-roadmap.md) and the
-[stability audit](audit-2026-12-15.md) are complete. The following milestones
-are proposals. Version numbers and publication remain separate decisions.
-The 0.7.0 release scope is recorded in [the changelog](../CHANGELOG.md). See [progress](progress.md) for verified work
-since that release.
+[stability audit](audit-2026-12-15.md) are complete. Checked items record completed work through
+0.10.4 and the subsequent Unity and Unreal bridge checks (2026-12-29).
+Open items include verification gaps and optional experiments. Milestone
+names do not imply publication. See [progress](progress.md) for test
+results and the [changelog](../CHANGELOG.md) for release scope.
 
 When asked to continue, read [CLAUDE.md](../CLAUDE.md), check the working
 tree and start with the first open item in the requested milestone.
@@ -72,10 +73,9 @@ rules. Commit verified steps on main. Push and release only on request.
     lock ([table](editor-benchmark.md#070-against-main-after-it-2026-12-16)).
     No regression; the phone's frame times are bimodal run to run in both
     builds. Not run on the iPhone.
-- [ ] Test the latest build on iPhone, Android and desktop. Run catalog and
-  layout checks for all 23 languages. Review long labels, missing glyphs
-  and touch targets on real screens. Record untested devices and locales.
-  - Partly done (2026-12-16, `main` at `9e7b3d5`). Catalog and layout
+- [x] Check catalogs and headless layouts in all 23 languages, capture the
+  desktop main screen in each language and check the English Android UI.
+  - Baseline (2026-12-16, `main` at `9e7b3d5`). Catalog and layout
     checks: `tests/i18n.rs` (every string in every catalog, placeholders,
     glyphs in the fallback font) and `every_language_fits_the_inspector_and_a_small_window`
     pass for all 23 languages. Desktop (M4 Mac, 2560 x 1600): the window
@@ -109,14 +109,20 @@ rules. Commit verified steps on main. Push and release only on request.
     the system's own (`rfd`), so they wrap their text; their texts were
     English (the save-before-closing question and its buttons, folder
     titles, file type names) and are now translated.
-- [ ] Prepare release notes, screenshots and a platform checklist using
-  [releasing.md](releasing.md). Check packaged add-ons and upgrade paths.
-  Keep submission and publication separate from verification.
+- [x] Check Android VOX import on an Android 14 ARM64 emulator with a
+  packaged APK. See [progress](progress.md) for the tested paths.
+- [ ] Repeat the current build on physical iPhone, iPad and Android devices
+  and on Windows and Linux. Check long labels, glyphs and touch targets
+  across locales. Record device, language and any untested screens.
+- [x] Prepare release notes and a [platform checklist](releasing.md).
+  Check packaged add-ons and upgrade paths for the 0.8.0 release.
   - 0.8.0 prepared (2026-12-17): [release-0.8.0.md](release-0.8.0.md).
     GitHub check clean, privacy fixed, notes reviewed, F-Droid text, add-on
-    checks, and both upgrade directions against a `v0.7.0` build. Open:
-    the version change and the release run (the owner's go-ahead), store
-    screenshots of the scene tools, and device runs.
+    checks, and both upgrade directions against a `v0.7.0` build.
+    The [0.8.0 release](https://github.com/lonje/froxel/releases/tag/v0.8.0)
+    followed. Later checks include [0.10.0](release-0.10.0.md).
+- [ ] Compare store screenshots with the current scene tools and replace
+  stale images. Recheck upgrades for each new release.
 
 ## 0.8.0 — Build scenes from reusable models
 
@@ -182,13 +188,14 @@ rules. Commit verified steps on main. Push and release only on request.
   - Tests: `tests/scatter.rs` (10).
 - [x] Prototype terrain tools for islands, hills, roads and water. Measure
   scene performance before adding levels of detail for engine export.
-  Compare silhouette, triangle count and memory at each level.
+  Compare silhouette, triangle count and exported bytes at each level.
   - Terrain prototype done (2026-12-16, `src/tools/terrain.rs`,
     [scenes.md](scenes.md#terrain)): MCP and Rhai `terrain` and the
     Inspector's Terrain section build hills or an island with water, sand,
     rock, and roads, deterministic from a seed, replacing its box as one
-    undo step. Tests: `tests/terrain.rs` (6). Open: performance
-    measurements and levels of detail.
+    undo step. Tests: `tests/terrain.rs` (6). The [editor benchmark](editor-benchmark.md)
+    measured a 128 × 128 island with 1,000 linked trees, including the
+    cost of updating the scene after a forest edit.
   - Levels of detail for engine export (2026-12-17,
     [levels-of-detail.md](levels-of-detail.md)): `export_mesh` `lod` and
     `lodFill`, compared by silhouette, triangles, and bytes over the
@@ -263,32 +270,40 @@ in the glb's cubic spline samplers and its poses and timing in the sheet.
 ## 1.0 — Game engine workflows
 
 [Godot and Blender](bridges.md) already ship as add-ons. Keep both working.
-Unity currently has a [sprite import workflow](sprites.md). The new deliverable
-is a Unity Editor package using the existing Froxel Bridge protocol.
+Unity and Unreal share the local [bridge protocol](bridges.md). The first
+packages are in the release workflow, pending publication. See the
+[editor checks](bridges.md#unity-and-unreal-verification) for fixtures and limits.
 
 ### Unity Froxel Bridge
 
-Set aside (the user, 2026-12-17): no Unity work until it is asked for
-again. The items stay as the plan for it.
+- [x] Package the Unity 6 Editor window with glTFast 6.22.0, Newtonsoft JSON
+  and the Animation, Image Conversion and Physics modules. Install the UPM
+  tarball in a clean project and document setup and dependencies.
+- [x] Authenticate using a local session file, read the script schema, apply
+  parameters on demand, reimport on a changed save counter and bake a separate
+  prefab with its own GLB and optional bounding box collider.
+- [x] Verify mesh, palette texture, skeleton, clip timing, marker and offline
+  prefab references in Unity 6000.7.1f1 on macOS (2026-12-29).
+- [x] Exercise Unity Update across the polling interval and reconnect after
+  selecting a missing session file. See [editor checks](bridges.md#unity-and-unreal-verification).
+- [ ] Check busy and expired sessions, domain reload, reconnect after a
+  server restart and failed bake recovery. Test upgrades, add a sample scene and automate Edit Mode
+  coverage for supported versions. Include package validation in release CI.
+- [ ] Evaluate Inspector integration and debounced previews. Check axes,
+  scale and pivots against the shared fixture and document dependency licenses.
 
-- [ ] Choose supported Unity editor versions and a glTF importer. Document
-  dependencies and licenses. Provide an installable Unity Package Manager
-  package, a sample scene and setup instructions.
-- [ ] Connect from an editor window using a trusted local session file.
-  Follow the [protocol](bridges.md#protocol) for authentication, framing,
-  request IDs and disconnects. Keep tokens out of logs and project files.
-  Handle a busy server, expired session and editor reload cleanly.
-- [ ] Show script parameters in the Inspector. Validate changes, debounce
-  preview updates and retain the last successful preview on errors.
-- [ ] Import meshes, palette materials, bones, clips and markers. Verify
-  handedness, scale, pivots and animation timing with shared fixtures.
-- [ ] Bake an independent prefab with optional colliders. Verify it works
-  after closing Froxel and reopening Unity. A failed bake must preserve
-  the last working prefab and its references.
-- [ ] Run Unity Edit Mode tests and a sample project on each supported
-  version. Check installation from a clean project, reconnect, parameter
-  edits, offline playback and upgrade. Keep Unity verification separate
-  from Godot tests. Add package validation to the release workflow.
+### Unreal Engine Froxel Bridge
+
+- [x] Package the editor plugin, register Tools actions and use Interchange
+  to import and update meshes from a local session. Warn on a change between
+  static and skeletal mesh types without deleting referenced assets.
+- [x] Verify the plugin ZIP, parameter changes, save refresh, independent
+  bake, material, texture, skeleton, animation length and offline assets
+  in Unreal Engine 5.9 on macOS (2026-12-29).
+- [x] Exercise the Unreal tick callback across the polling interval and
+  stop refresh in the Python commandlet.
+- [ ] Check menu interaction, automatic ticking, reconnect and upgrades in
+  the graphical editor. Verify collision shapes and marker placement in a level.
 
 ### Shared workflows
 
@@ -299,7 +314,7 @@ again. The items stay as the plan for it.
     bridge reading its input again, Godot **Refresh On Save** and **On
     Conflict**, Blender **Refresh on save**; `tests/bridge_godot.py` and
     `tests/bridge_blender.py` save mid-session and check the merge. Unity
-    items are set aside (the user, 2026-12-17).
+    and Unreal refresh checks are recorded above.
   - Export profiles and mesh budgets (2026-12-17): `profile` and `budget` on
     `export_mesh` and `export_models`, the Export section's Profile and
     Budget ([export-profiles.md](export-profiles.md)).
@@ -326,11 +341,9 @@ keep the tabletop name). Its version stays Froxel's
 Froxel stays available on Apple Vision Pro beside it, as the full editor in
 a window.
 
-The [native prototype](research/visionos-rust-progress.md) is part of
-0.8.0 development. It uses the Rust editor in a mixed immersive space.
-The simulator covers indirect gestures and synthetic hand joints. Real
-table placement and direct hand input need a headset before choosing a
-store release. The iPad compatibility window remains a separate baseline.
+The [native app](research/visionos-rust-progress.md) uses the Rust editor
+in a mixed immersive space. Track simulator checks, physical device testing
+and store distribution separately.
 
 On 2026-12-16 the 0.7.0 iPad simulator build ran in a compatibility window
 on visionOS 27.2. XCTest tapped the editor directly without the control port
@@ -342,18 +355,18 @@ the same count. Selecting Line and a white palette swatch also worked.
 For this simulator's 1194 × 834 window, XCTest taps at normalized offset
 (0, 0) landed at the center. For top-left UI fractions (u, v), use
 (u − 0.5, 0.5 − v) with the first window's coordinate(withNormalizedOffset:).
-Scene was at (−0.476, 0.469). Recheck on other runtimes. Device Hub mouse
-input, hardware gaze and pinch, and the store build remain unverified.
+Scene was at (−0.476, 0.469). Recheck on other runtimes.
+These results cover the iPad compatibility window only.
 
-- [ ] Prototype a mixed immersive space. Place a voxel grid on a confirmed
-  table, walk around it and edit the same object from multiple sides.
-  Check the Rust targets, windowing, Metal renderer,
-  file picker, app lifecycle and signing on both simulator and device.
-  Record blockers and choose the distribution path. Track native support
-  separately from availability as a compatible iPad app.
-- [ ] Test gaze targeting and pinch selection with the system input model.
-  Separate camera movement from painting. Support precise voxel selection,
-  undo, text entry, accessible controls and keyboard and pointer input.
+- [x] Build the native mixed immersive space and choose the separate app
+  distribution path. Verify placement, editing, undo/redo, library open,
+  save/reopen, USDZ export and synthetic hand input in the simulator.
+  All 32 steps of `tools/visionos_selftest.py` passed locally and in CI.
+- [x] Reproduce and fix retreat during placement. Verify indirect pinch
+  selection, repositioning, adding and erasing on Gabled Cottage in the
+  visionOS 27.3 simulator. See [progress](progress.md) for the counts.
+- [ ] Check real table placement, walking around the model, gaze, direct
+  input, keyboard, pointer, accessibility, file picker and lifecycle on hardware.
 - [ ] Run a complete editing session on Apple Vision Pro. Open a library
   model, edit it, save and reopen VOX, export a mesh, suspend and recover.
   Measure sustained frame time, memory, heat and comfort on a dense scene.
@@ -362,28 +375,27 @@ input, hardware gaze and pinch, and the store build remain unverified.
   voxels, reposition the model without editing, interrupt tracking mid-stroke,
   undo and reopen the resulting VOX on desktop. Record targeting errors
   and comfort separately from simulator results.
-- [ ] Add reproducible builds, regression checks and a device test checklist.
-  Prepare localized App Store metadata, screenshots, privacy disclosures
-  and release notes. Validate a signed build through TestFlight, address
-  feedback, then submit for review and verify installation from the App
-  Store on Apple Vision Pro. Obtain approval for each delivery and submission.
-  - Done without a device (2026-12-17): `packaging/visionos/bundle.sh` and
-    the release workflow's Apple Vision Pro job (stripped Release, privacy
-    check, signing, `vision-store` upload, `asc_release.py --platform
-    VISION_OS`); `tools/visionos_selftest.py` in a simulator of its own;
-    the release-build checks in the [hardware checklist](research/visionos-rust-progress.md#hardware-checklist);
-    the whole interface in 22 languages (`src/tabletop/shell.rs`); the
-    listing in 22 App Store locales (`packaging/visionos/store/`); App
-    Privacy is "no data collected". Open: the App ID, profile, and App
-    Store Connect record (the user's go-ahead), screenshots from a device,
-    TestFlight, and review.
+- [x] Add simulator regression checks, a [device checklist](research/visionos-rust-progress.md#hardware-checklist),
+  signed Release packaging and CI upload. Prepare localized metadata in
+  22 App Store locales, privacy disclosures and the separate store record.
+- [x] Address the 0.8.2 review feedback and resubmit 0.10.4 (100499)
+  on 2026-12-29. Apple accepted the upload from [run 52483584990](https://github.com/lonje/froxel/actions/runs/52483584990).
+  The last recorded state was waiting for review.
+- [ ] Verify TestFlight on hardware, device screenshots, review outcome,
+  installation from the App Store and update from a previous build.
+  Obtain approval for each delivery and submission.
 
 ## Further experiments
 
-- [ ] Use existing MCP and Rhai tools to generate
-  model variations, repair geometry and assemble scenes. Start with a
-  preview and one undoable edit. Evaluate text, reference image and motion
-  generation separately. Preserve offline editing.
+### Generation and scene assembly
+
+- [x] Generate procedural shapes, noise, trees and terrain. Use seeded
+  library models with editable parameters and previews. See
+  [Generator](mcp.md), [terrain](scenes.md#terrain), `tests/terrain.rs`
+  and `one_generate_builds_the_same_cells_through_every_interface` in
+  `tests/ops.rs` for editor, CLI, MCP and Rhai parity.
+- [x] Expose model variations, geometry repair and scene assembly through
+  MCP and Rhai. Validate the scene workflow through MCP in Godot.
   - Repair geometry, done 2026-12-17: MCP `check_model` and `repair_model`
     (Rhai `check_model()`, `repair_model()`) give the Model check section's
     findings and repairs to agents and scripts; a repair is checked afresh,
@@ -400,9 +412,25 @@ input, hardware gaze and pinch, and the store build remain unverified.
     name the range; short or narrow Oak Barrels no longer read as iron.
     `export_tileset` with collision loaded as five tiles with their boxes.
     `insert_library` `dryRun` then gave a model's `size` before placing it.
-    Left open: text, reference-image, and motion generation.
-- [ ] Explore material libraries, procedural generators, modular characters,
-  interactive lessons and extensions. Validate ideas in a sample game with a small asset before expanding them.
+- [x] Build and paint a model from orthographic reference views with
+  `carve_from_views`, `project_paint` and `paint_from_views`. See
+  [scripting](scripting.md) and `tests/paint_views.rs`.
+- [x] Generate walk cycles and retarget clips between rigs. See
+  `tests/walk.rs` and `tests/retarget.rs`.
+- [ ] Evaluate free-form text prompts, single-image generation beyond
+  projection and motion generation beyond walk cycles. Preserve offline
+  editing and test preview and undo for any new workflow.
+
+### Characters, materials and sharing
+
+- [x] Assemble modular characters from separate objects, bind parts to
+  bones and export a skinned GLB. See the two-part character in the
+  [MCP guide](mcp.md), `tests/rig.rs` and `tests/rig_split.rs`.
+- [x] Edit palette materials, including diffuse, metal, glass and emission,
+  through the Material panel and `set_palette`. See [MCP](mcp.md).
+- [ ] Evaluate a reusable material library and a catalog of interchangeable
+  character parts in a small game. Check replacement on an animated rig.
+- [ ] Explore interactive lessons and editor extensions.
 - [ ] Evaluate optional cloud sync and model sharing after local recovery
   and portable projects are reliable. Define ownership, privacy, offline
   behavior and conflict resolution before introducing remote storage.

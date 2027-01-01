@@ -11,6 +11,22 @@ variants and large, regular geometry. Hand sculpting suits one specific
 shape that has to match a reference: a creature, a character, a hero prop.
 It is how agents should model living things through MCP.
 
+## Edit a selection on a touch screen
+
+In **Model** mode choose **Marquee**, **Box Select** or **Flood Select**.
+Tap **Selection** in the bottom bar. **Replace**, **Add** and **Exclude**
+control how the next selection combines with the current one. Exclude
+removes voxels from the selection and leaves them in the model.
+
+Choose a palette colour and tap **Selection → Paint** to recolour the
+selected voxels. **Delete** erases them and **Deselect** clears the selection.
+After **Copy** or **Cut**, drag the **X**, **Y** and **Z** offset values
+and tap **Paste**. Zero pastes at the original coordinates. **Move** uses
+the same offsets to shift the selection. Both operations replace any
+voxels at the destination and can be undone in one step.
+
+For entire objects, use the checkboxes in **Scene → Objects** in Object mode.
+
 ## Find a voxel's palette index
 
 In Model mode on a phone, open the colour swatch, choose **Tap a voxel to

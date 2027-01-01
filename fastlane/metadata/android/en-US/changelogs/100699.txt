@@ -1,0 +1,1 @@
+Choose Marquee, Box Select or Flood Select in Model mode and tap Selection. Add or exclude voxels, paint, delete, copy, cut and paste without a keyboard. Set X, Y and Z offsets to move a selection or paste a copy at a new position.

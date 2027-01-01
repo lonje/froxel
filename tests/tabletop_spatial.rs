@@ -228,3 +228,29 @@ fn the_abi_numbers_spatial_ids_and_copies_the_texts() {
         froxel_tt_free(h);
     }
 }
+
+#[test]
+fn oblique_pinches_on_a_model_confirm_in_place_and_keep_editing() {
+    let mut t = placed();
+    let (o, d) = down(&t, 0, 0);
+    assert_eq!(
+        t.spatial_pinch(1, Phase::End, 0.0, o, d),
+        Outcome::Committed
+    );
+    t.unplace();
+    let root = t.room_from_cells();
+    let eye = root.transform_point3(Vec3::new(0.5, -12.0, 24.0));
+    for id in 2..=4 {
+        let top = root.transform_point3(Vec3::new(0.5, 0.5, (id - 1) as f32));
+        let dir = (top - eye).normalize();
+        let time = id as f64;
+        if id != 2 {
+            t.spatial_pinch(id, Phase::Move, time, eye, dir);
+        }
+        let outcome = t.spatial_pinch(id, Phase::End, time + 0.05, eye, dir);
+        assert_eq!(t.room_from_cells(), root);
+        assert_eq!(t.stage(), Stage::Placed);
+        assert_eq!(outcome, Outcome::Committed);
+        assert_eq!(t.cell_count(), id as usize);
+    }
+}

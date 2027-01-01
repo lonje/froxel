@@ -1,6 +1,6 @@
 # Progress and hand-off
 
-State of the work as of 2026-12-28, for a contributor who
+State of the work as of 2027-01-01, for a contributor who
 picks it up. Read [CLAUDE.md](../CLAUDE.md) first: its layout, test, parity,
 formatting, release and Git rules apply to every agent. Update this file
 when the state below changes.
@@ -10,6 +10,25 @@ when the state below changes.
 - The iOS bundle registers the lonje-froxel event scheme. The native event
   calendar is empty. Before enabling an entry add the editor destination,
   preserve unsaved changes and test launch and resume in a signed build.
+
+- Touch selection (#16). Test Marquee, Box Select and Flood Select in
+  Model mode. Open Selection in the bottom strip for membership, editing
+  and clipboard commands. Test shrinking a box during an additive drag,
+  offset paste after Cut and undo after Move. See docs/hand-sculpting.md.
+
+- Android (#15). In Object mode, drag from empty space and lift over
+  multiple objects. Check the selection in Scene > Objects, toggle members
+  with the checkboxes and use Inspector > Object > Hierarchy > Group selection.
+  Rotate the phone in Sprite Studio and check the player and sheet.
+
+- Unity 6 and Unreal Engine 5 clients use the existing bridge protocol.
+  See docs/bridges.md for setup and tools/package_bridges.py for packaging.
+  Packaged Unity 6000.7.1f1 and Unreal 5.9 checks passed on macOS
+  (2026-12-29), including offline reopen. See the verification notes in
+  docs/bridges.md and remaining interactive checks in docs/development-plan.md.
+
+- Metal reflections (#14) use the ray intersection on CPU and GPU. The
+  regression test reflects two different emitters in one voxel face.
 
 - Palette sampling (#13) reuses the world-space hit. Test a translated
   object and a touch that ends within one frame. On a phone, open the
@@ -110,22 +129,38 @@ when the state below changes.
   checklist. Still to send: the Mac build, which is in App Store Connect, once
   0.7.0 is reviewed; the Microsoft Store once its 0.6.0 is out; Froxel Space
   once 0.8.2 is reviewed.
-- winget refuses 0.9.0: it ends at its start on 32-bit Windows, and on arm64 in
-  winget's validation ([releasing.md](releasing.md), winget). Both are fixed
-  after 0.9.0 in the patched `wgpu-hal` and `egui-wgpu`
-  ([vendor/README.md](../vendor/README.md)) and checked on GitHub's x64, x86,
-  and arm64 Windows machines. The next release has to carry the fix. The change
-  for egui, [emilk/egui#9386](https://github.com/emilk/egui/pull/9386), waits
-  for egui's review.
+- WinGet passed installation validation for Froxel 0.10.6. The moderator of
+  [PR #522489](https://github.com/microsoft/winget-pkgs/pull/522489#issuecomment-8280816046)
+  requested schema 1.28.0. `packaging/windows/channels.py` now writes it in
+  both the schema URL and `ManifestVersion` of all three manifests.
+  See [releasing.md](releasing.md#winget) for the earlier x86 and arm64
+  launch failures and [vendor/README.md](../vendor/README.md) for the fixes.
 - Render mode uses the GPU with Direct3D 12 after 0.9.0. Not tried yet on a real
   graphics card: GitHub's Windows machines have only a software one (WARP),
   whose picture is black. To try it, start Froxel with `WGPU_BACKEND=dx12` on a
   Windows PC and open Render mode. The processor draws the frame while FXC
   compiles the shader. That takes 22 s on one of GitHub's machines, and took
   30 s there with wgpu's loop counters.
-- 0.8.2 (store build 80299) went only to Froxel Space, which is in review;
-  [release-0.8.2.md](release-0.8.2.md) has its checklist. Froxel Space goes to
-  the current version when Apple has answered.
+- Froxel Space 0.10.4 (100499) was resubmitted on 2026-12-29 and is
+  waiting for review with automatic release after approval. The signed
+  IPA from [run 52483584990](https://github.com/lonje/froxel/actions/runs/52483584990)
+  uses the visionOS 27.2 SDK. The local Release builds used SDK 27.3.
+  All 32 simulator self-test steps passed locally and on GitHub. Apple
+  accepted the upload. Review notes include the Gabled Cottage test.
+  Apple rejected 0.8.2 (80299) under 2.1(a). Reproduced retreat on oblique
+  pinches in the core while placement was pending. A system pinch starting
+  on a preview voxel now confirms the pose and goes through normal editing.
+  The base still accepts repositioning. See [release-0.8.2.md](release-0.8.2.md)
+  for earlier checks.
+  Verified d107d00 in Debug on the 4K Apple Vision Pro simulator, visionOS
+  27.3 (24N310). Xcode simulator panel clicks reached SpatialEventGesture
+  as indirect pinches. On Gabled Cottage, three roof taps took the count
+  from 1890 to 1893. After Place again, without pressing Confirm, the first
+  roof tap went from candidate to placed and added one voxel. Three more
+  taps reached 1897, Erase returned to 1896. The roof and walls stayed in
+  place. On this Mac, backboardd repeatedly timed out starting audio on
+  the default route. Selecting USB output for the simulator stabilized it.
+  Physical hardware and an app update remain untested.
 - 0.8.1 (store build 80199) is out on GitHub, the App Store (iPhone and iPad),
   and Google Play; [release-0.8.1.md](release-0.8.1.md) lists what was checked.
 - Apple rejected Froxel Space 0.8.0 on 2026-12-22 (2.1(a): "Save first" and

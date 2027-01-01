@@ -1,4 +1,4 @@
-//! Loopback bridge for Godot and Blender.
+//! Loopback bridge for Godot, Blender, Unity and Unreal Engine.
 //!
 //! `froxel bridge` and `froxel --bridge PORT` speak the same protocol: one
 //! JSON object per line on `127.0.0.1`. A client asks for script parameters,
@@ -354,7 +354,7 @@ per-mesh colour atlas, as the export_mesh option colorAtlas.
 export_mesh options aoStrength, aoRadius and aoTarget.
 --bake paints ray-traced occlusion and a sun with shadows into the atlas (needs
 --color-atlas), as the export_mesh option bake: a JSON object or a JSON file.
-Godot and Blender connect with the session file. See docs/bridges.md."
+Godot, Blender, Unity and Unreal Engine connect with the session file. See docs/bridges.md."
     );
 }
 

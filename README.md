@@ -328,6 +328,10 @@ fallen tree with `loft`, `deform`, and `brush`. The API is in
 
 ## Godot and Blender
 
+For Unity 6 and Unreal Engine 5 see the [Unity package](unity/com.lonje.froxel)
+and [Unreal project plugin](unreal/FroxelBridge). Both import a model, apply
+script parameters, follow saves and keep independent snapshots.
+
 `froxel bridge` serves a `.vox` on `127.0.0.1`. A Godot node or the Blender
 sidebar connects with the printed session file, shows a slider for each script
 parameter, and imports the model as glTF, bones and clips included. Moving a

@@ -2,6 +2,39 @@
 
 ## Unreleased
 
+## 0.10.6 – 2026-12-30
+
+### Added
+
+- Touch users can add to or subtract from voxel selections, paint, delete,
+  copy, cut and paste selected voxels, and move them along any axis (#16).
+
+## 0.10.5 – 2026-12-30
+
+### Added
+
+- In Object mode on touch screens, use the checkboxes in Scene > Objects
+  to select multiple objects without a keyboard (#15).
+
+- Editor bridges for Unity 6 and Unreal Engine 5 import Froxel models,
+  apply script parameters, refresh on save and bake independent copies.
+  Unity can add a bounding box collider to the baked prefab. Unreal warns
+  when the imported mesh changes between static and skeletal types.
+
+### Fixed
+
+- Lifting a finger now completes a marquee selection. Sprite Studio stacks
+  settings above the preview on narrow screens so the player fits (#15).
+
+- In Froxel Space, pinching a model during placement now confirms its
+  position and starts editing without pushing it away.
+
+## 0.10.4 – 2026-12-29
+
+### Fixed
+
+- Metal reflections now show detail within each voxel face instead of stepping from one face to the next (#14).
+
 ## 0.10.3 – 2026-12-28
 
 ### Fixed

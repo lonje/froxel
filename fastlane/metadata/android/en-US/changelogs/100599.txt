@@ -1,0 +1,1 @@
+In Object mode, select multiple objects by dragging from empty space or using the checkboxes in Scene > Objects. Lifting your finger now completes the selection. Sprite Studio shows the full preview in portrait mode with settings above it.

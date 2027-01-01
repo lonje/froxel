@@ -1579,7 +1579,7 @@ jobs:
         run: rm -rf "$HOME/.appstoreconnect"
 
   addons:
-    name: Godot and Blender add-ons
+    name: Editor add-ons
     needs: version
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -1592,6 +1592,8 @@ jobs:
       # would publish the old number to its registry.
       - name: Registry versions match Cargo.toml
         run: python3 tools/sync_versions.py --check
+      - name: Package Unity and Unreal Engine bridges
+        run: python3 tools/package_bridges.py dist/release
       # Blender 4.2 LTS, the oldest the manifest allows, builds and validates
       # the extension, so the zip is what extensions.blender.org accepts.
       - name: Install Blender 4.2 LTS
