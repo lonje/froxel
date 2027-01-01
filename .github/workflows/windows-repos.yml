@@ -122,10 +122,17 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $dir = "dist/channels/winget/manifests/l/Lonje/Froxel/$env:VERSION"
-          if (-not (Get-Command winget -ErrorAction SilentlyContinue)) {
-            Write-Output '::notice::winget is not on this runner; the Manifests job checked the schemas'
-            exit 0
+          # Older runner images reject the 1.28 schema headers required by the catalog.
+          $client = Get-AppxPackage Microsoft.DesktopAppInstaller
+          if (!$client -or [version]$client.Version -lt [version]'1.30.320.0') {
+            $bundle = Join-Path $env:RUNNER_TEMP 'AppInstaller.msixbundle'
+            Invoke-WebRequest 'https://github.com/microsoft/winget-cli/releases/download/v1.30.320/Microsoft.DesktopAppInstaller_8wekyb3d8bbwe.msixbundle' -OutFile $bundle
+            if ((Get-FileHash $bundle -Algorithm SHA256).Hash -ne 'b2e5161a4e767b18965712a709ddb1b9c01e277a315deb0e125637fa2e627a3c') {
+              throw 'Unexpected App Installer digest'
+            }
+            Add-AppxPackage -Path $bundle -ForceApplicationShutdown
           }
+          winget --version
           winget validate --manifest $dir
           if ($LASTEXITCODE) { throw "winget validate failed ($LASTEXITCODE)" }
           winget settings --enable LocalManifestFiles
