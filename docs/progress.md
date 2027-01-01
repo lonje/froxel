@@ -1,6 +1,6 @@
 # Progress and hand-off
 
-State of the work as of 2026-12-30, for a contributor who
+State of the work as of 2027-01-01, for a contributor who
 picks it up. Read [CLAUDE.md](../CLAUDE.md) first: its layout, test, parity,
 formatting, release and Git rules apply to every agent. Update this file
 when the state below changes.
@@ -125,13 +125,12 @@ when the state below changes.
   checklist. Still to send: the Mac build, which is in App Store Connect, once
   0.7.0 is reviewed; the Microsoft Store once its 0.6.0 is out; Froxel Space
   once 0.8.2 is reviewed.
-- winget refuses 0.9.0: it ends at its start on 32-bit Windows, and on arm64 in
-  winget's validation ([releasing.md](releasing.md), winget). Both are fixed
-  after 0.9.0 in the patched `wgpu-hal` and `egui-wgpu`
-  ([vendor/README.md](../vendor/README.md)) and checked on GitHub's x64, x86,
-  and arm64 Windows machines. The next release has to carry the fix. The change
-  for egui, [emilk/egui#9386](https://github.com/emilk/egui/pull/9386), waits
-  for egui's review.
+- WinGet passed installation validation for Froxel 0.10.6. The moderator of
+  [PR #522489](https://github.com/microsoft/winget-pkgs/pull/522489#issuecomment-8280816046)
+  requested schema 1.28.0. `packaging/windows/channels.py` now writes it in
+  both the schema URL and `ManifestVersion` of all three manifests.
+  See [releasing.md](releasing.md#winget) for the earlier x86 and arm64
+  launch failures and [vendor/README.md](../vendor/README.md) for the fixes.
 - Render mode uses the GPU with Direct3D 12 after 0.9.0. Not tried yet on a real
   graphics card: GitHub's Windows machines have only a software one (WARP),
   whose picture is black. To try it, start Froxel with `WGPU_BACKEND=dx12` on a
