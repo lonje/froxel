@@ -130,7 +130,16 @@ jobs:
             if ((Get-FileHash $bundle -Algorithm SHA256).Hash -ne 'b2e5161a4e767b18965712a709ddb1b9c01e277a315deb0e125637fa2e627a3c') {
               throw 'Unexpected App Installer digest'
             }
-            Add-AppxPackage -Path $bundle -ForceApplicationShutdown
+            $archive = Join-Path $env:RUNNER_TEMP 'AppInstallerDependencies.zip'
+            Invoke-WebRequest 'https://github.com/microsoft/winget-cli/releases/download/v1.30.320/DesktopAppInstaller_Dependencies.zip' -OutFile $archive
+            if ((Get-FileHash $archive -Algorithm SHA256).Hash -ne '30201a7a84d2204ec2f22729794f86f726cde5c6f33437d1e54a2bc113b500a0') {
+              throw 'Unexpected dependency archive digest'
+            }
+            $folder = Join-Path $env:RUNNER_TEMP 'AppInstallerDependencies'
+            Expand-Archive $archive $folder
+            $deps = Get-ChildItem "$folder/x64" -Recurse -File -Include *.appx,*.msix
+            if (!$deps) { throw 'No x64 dependencies found' }
+            Add-AppxPackage -Path $bundle -DependencyPath $deps.FullName -ForceApplicationShutdown
           }
           winget --version
           winget validate --manifest $dir
