@@ -7,7 +7,7 @@ when the state below changes.
 
 ## Where things stand
 
-The iOS Island Workshop link opens a separate, editable copy of the island
+Island Workshop is available from the model library on all platforms. The iOS link opens a separate, editable copy of the island
 scene during March 15–22, 2027 UTC (exclusive end). It uses the existing
 unsaved-work flow. The simulator alone accepts a matching URL in
 Documents/.event-preview to exercise the route outside that window.

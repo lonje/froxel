@@ -1,6 +1,6 @@
 {
   "name": "com.lonje.froxel",
-  "version": "0.10.6",
+  "version": "0.10.7",
   "displayName": "Froxel Bridge",
   "description": "Edit Froxel parameters and import voxel models in the Unity Editor.",
   "license": "MIT",

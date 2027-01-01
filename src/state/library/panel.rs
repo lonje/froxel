@@ -425,6 +425,20 @@ impl Library {
                     return;
                 }
                 ui.heading(tr!("Model library"));
+                use crate::clock::SystemTime;
+                // March 15–22, 2027 UTC. The end is exclusive.
+                if SystemTime::now()
+                    .duration_since(SystemTime::UNIX_EPOCH)
+                    .is_ok_and(|d| (1_805_068_800..1_805_673_600).contains(&d.as_secs()))
+                    && ui.button("Island Workshop").clicked()
+                {
+                    if let Err(error) = island_workshop().and_then(|bytes| {
+                        self.deliver(session, mobile, "Island Workshop".into(), bytes, true)
+                    }) {
+                        session.status = error;
+                    }
+                    return;
+                }
                 if session.model_check.running() {
                     ui.label(tr!("Checking…"));
                 } else if ui

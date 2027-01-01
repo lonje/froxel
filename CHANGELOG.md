@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 0.10.7 – 2027-01-01
+
+### Added
+
+- From March 15 to 22, 2027 UTC, open Island Workshop in the model library. Edit a cottage, plant pines and render your own island. The workshop opens as a separate copy.
+
 ## 0.10.6 – 2026-12-30
 
 ### Added

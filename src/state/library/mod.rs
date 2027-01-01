@@ -340,7 +340,6 @@ impl Asset {
     }
 }
 
-#[cfg(any(target_os = "ios", test))]
 pub(crate) fn island_workshop() -> Result<Vec<u8>, String> {
     // A sparse arrangement leaves space for the player's own grove.
     let mut scene: Value = serde_json::from_str(include_str!(
